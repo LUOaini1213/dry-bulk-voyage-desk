@@ -1,0 +1,50 @@
+# Design, written before any result
+
+## Who it is for
+
+A trainee in ship operations or chartering who wants to see every step of four jobs on paper: the voyage estimate, the choice between cargoes, the laytime statement, and the check of a demurrage claim.
+
+The workbook does the work. The Python program works out the same numbers in its own code, and a test compares the two cell by cell.
+
+## What is made up and what is not
+
+The ship's name, the cargoes, freight rates, port costs, port times and both statements of facts are made up. These inputs come from public sources:
+
+| Input | Source |
+|---|---|
+| size, hold volume and fuel use at sea of the ship | description of the vessel behind the Baltic Handysize index, as printed by BMTI, [page](https://www.bmti-report.com/baltic-handysize-index-bhsi/), viewed 28 December 2026 |
+| fuel prices | Singapore averages for 1 to 22 December 2026 as printed by ENGINE, [page](https://engine.online/news/east-of-suez-market-update-22-dec-85e6), viewed 28 December 2026 |
+| distances | US National Geospatial-Intelligence Agency, Pub. 151 "Distances Between Ports", 11th edition 2001, no copyright claimed. The agency's own site was down on 28 December 2026; read in the [archived copy of 24 May 2024](https://web.archive.org/web/20240524003307/https://msi.nga.mil/api/publications/download?key=16694076/SFH00000/Pub151bk.pdf&type=view) |
+| meaning of the laytime terms | "Laytime Definitions for Charter Parties 2013" by BIMCO, the Baltic Exchange, CMI and FONASBA, [text](https://bimco.org/media/qy2neqim/laytime-definitions-for-charter-parties-2013-v2.pdf), viewed 28 December 2026 |
+
+Everything else is an assumption and is called one on the sheet where it is typed in.
+
+## Rules that needed a decision
+
+1. **Fuel at sea.** The public description gives two points, 12 and 14 knots. Between them: fuel per day = a constant part + a part that grows with the cube of the speed. Two points fix the two numbers.
+2. **Weather margin.** Extra time at sea, in percent, at the same speed and the same fuel per day.
+3. **Time charter equivalent (TCE).** Freight after commission, less fuel, port, canal and other voyage costs, divided by all days from the open port to the end of discharge. Daily running costs are not a voyage cost and stay out.
+4. **Ships that end in different places.** Every voyage is also priced with an empty trip back to the open port. Then all cargoes start and end at the same place.
+5. **Minutes.** Time sheets are kept in whole minutes, so laytime allowed is rounded to the nearest minute.
+6. **What counts as laytime**, first match wins:
+   - time lost by the ship (crane breakdown, shifting) never counts, also not on demurrage: definition 30 speaks of delay "for which the owner is not responsible";
+   - once laytime has run out, everything else counts, rain and Sundays included (definition 30);
+   - rain does not count under weather working days (definitions 15 to 18);
+   - Sundays and holidays do not count under SHEX, not even if work is done (19); under SHEX "unless used" the hours worked count (22); under SHINC they count like any day.
+7. **Claims.** Demurrage time is all time that counts, less laytime allowed. So each line of a claim can be compared on its own, and the differences add up to the whole difference.
+
+## Marks set beforehand
+
+| Part | Passes if |
+|---|---|
+| published voyage estimates (two) | every subtotal and the TCE within 0.5 %, or the difference is explained |
+| published laytime examples (six, from one page) | time equal to the minute and money to the dollar, or the difference is traced to one line |
+| laytime in general | equal to a second program that walks through the stay minute by minute, on 500 random stays |
+| freight needed | put back into the estimate it gives the target to the cent |
+| claims | each planted error is found under its own name, correct claims raise nothing, and the amounts add up to the whole difference to the cent |
+| workbook | every formula cell equals Python after a recalculation in WPS Spreadsheets, also with other inputs typed in |
+| tests | each mistake planted in the code turns at least one test red |
+
+## Known before the program was written
+
+The published examples were read and partly worked by hand before this page was written. Two things were noticed then: laytime example 3 counts 26 June 00:00 to 21 July 07:00 as 26 days 7 hours, which is one day too many; and example 6 prints a notice time that does not fit its own time sheet. Both are kept as they are and reported.
