@@ -1,0 +1,70 @@
+"""Type other inputs into the workbook, recalculate in WPS and compare again. Result: results/workbook_other_inputs.json
+
+The formulas do not change with the inputs (a test checks that), so this shows that a changed cell changes the result, and correctly.
+"""
+import sys
+import tempfile
+from dataclasses import replace
+from datetime import date, datetime
+from pathlib import Path
+
+import openpyxl
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import run  # noqa: E402
+from desk import cases, laytime as lt, workbook as w  # noqa: E402
+from desk.claim import Claim  # noqa: E402
+from desk.decide import Market  # noqa: E402
+from desk.published import EXAMPLES  # noqa: E402
+from desk.study import correct_claim  # noqa: E402
+
+
+def with_errors(c: Claim) -> tuple:
+    """The correct claim and seven wrong ones that the example does not contain."""
+    p = c.periods
+    long = max(range(len(p)), key=lambda i: p[i][2])
+    short = tuple((a, b, m // 2 if i == long else m) for i, (a, b, m) in enumerate(p))
+    more = tuple((a, b, m + 60 if i == long else m) for i, (a, b, m) in enumerate(p))
+    everything = tuple((a, b, lt.minutes(a, b)) for a, b, _ in p)
+    total = lambda q: sum(m for _, _, m in q)
+    return (c, replace(c, name="allowed wrong", allowed=c.allowed + 300), replace(c, name="taken off wrongly", on_demurrage=c.on_demurrage + 90),
+            replace(c, name="time left out", periods=short, counted=total(short)), replace(c, name="too much time", periods=more, counted=total(more)),
+            replace(c, name="everything counted", periods=everything, counted=total(everything), on_demurrage=max(0, total(everything) - c.allowed)),
+            replace(c, name="wrong amount", amount=c.amount + 1234.5), replace(c, name="wrong rate", rate=c.rate * 2, amount=c.on_demurrage / 1440 * c.rate * 2))
+
+
+def other_inputs() -> dict:
+    stay = lambda n: EXAMPLES[n][1:3]
+    saturday = (lt.Terms(30000, 5000, 9000, sundays=lt.SHEX, start_rule="noon rule", holidays=(date(2027, 1, 11), date(2027, 1, 18))),
+                lt.Stay(datetime(2027, 1, 9, 14, 20), ((datetime(2027, 1, 9, 13), lt.IDLE, "waiting"), (datetime(2027, 1, 10, 9), lt.WORKING, "work on a Sunday"),
+                                                       (datetime(2027, 1, 16, 7, 15), lt.RAIN, "rain"), (datetime(2027, 1, 17, 5), lt.WORKING, "work"),
+                                                       (datetime(2027, 1, 20, 3), lt.SHIP, "crane broken"), (datetime(2027, 1, 20, 9), lt.WORKING, "work")), datetime(2027, 1, 22, 8, 45)))
+    ship = replace(cases.SHIP_H, deadweight_t=56000, grain_m3=70000, ballast_knots=13.5, laden_knots=12.5, fuel_working=5)
+    canal = tuple(replace(c, canal_days=1.2, canal_cost=150000, other_cost=5000, contract_t=52000, freight=c.freight + 9) for c in cases.CARGOES)
+    out = {f"claim {n}": w.Inputs(claim_no=n) for n in range(1, len(cases.CLAIMS) + 1) if n != w.Inputs().claim_no}
+    sets = {"published examples 1 and 2": (stay(1), stay(2), 1), "published examples 4 and 6": (stay(4), stay(6), 2), "notice on a Saturday afternoon, and example 5": (saturday, stay(5), 0)}
+    for i, (name, (a, b, chosen)) in enumerate(sets.items()):
+        claims = with_errors(correct_claim(*a))
+        for no in (2, 4, 6) if i else (1, 3, 5):
+            out[f"{name}, claim {no}"] = w.Inputs(ship=ship, cargoes=canal, market=Market(555, 801, 0.08), chosen=chosen, target=17500, speeds=tuple(11 + k / 4 for k in range(9)),
+                                                  levels=(0.4, 0.9, 1.1, 1.6, 2.0), load=a, discharge=b, claims=claims, claim_no=no)
+    return out
+
+
+def main() -> None:
+    each = {}
+    with tempfile.TemporaryDirectory() as t:
+        for name, x in other_inputs().items():
+            book, want = w.build(x)
+            path = Path(t) / "other.xlsx"
+            book.save(path)
+            run.recalculate(path)
+            wrong = w.compare(openpyxl.load_workbook(path, data_only=True), want)
+            each[name] = dict(formula_cells=len(want), different=len(wrong))
+            print(name, len(want), len(wrong), *wrong[:8], sep="\n   ", flush=True)
+    run.store("workbook_other_inputs", dict(sets=len(each), formula_cells=sum(e["formula_cells"] for e in each.values()), different=sum(e["different"] for e in each.values()), each=each))
+
+
+if __name__ == "__main__":
+    main()

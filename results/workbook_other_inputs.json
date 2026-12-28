@@ -1,0 +1,75 @@
+{
+ "sets": 17,
+ "formula_cells": 41412,
+ "different": 0,
+ "each": {
+  "claim 1": {
+   "formula_cells": 2436,
+   "different": 0
+  },
+  "claim 2": {
+   "formula_cells": 2436,
+   "different": 0
+  },
+  "claim 3": {
+   "formula_cells": 2436,
+   "different": 0
+  },
+  "claim 4": {
+   "formula_cells": 2436,
+   "different": 0
+  },
+  "claim 5": {
+   "formula_cells": 2436,
+   "different": 0
+  },
+  "claim 6": {
+   "formula_cells": 2436,
+   "different": 0
+  },
+  "claim 7": {
+   "formula_cells": 2436,
+   "different": 0
+  },
+  "claim 8": {
+   "formula_cells": 2436,
+   "different": 0
+  },
+  "published examples 1 and 2, claim 1": {
+   "formula_cells": 2436,
+   "different": 0
+  },
+  "published examples 1 and 2, claim 3": {
+   "formula_cells": 2436,
+   "different": 0
+  },
+  "published examples 1 and 2, claim 5": {
+   "formula_cells": 2436,
+   "different": 0
+  },
+  "published examples 4 and 6, claim 2": {
+   "formula_cells": 2436,
+   "different": 0
+  },
+  "published examples 4 and 6, claim 4": {
+   "formula_cells": 2436,
+   "different": 0
+  },
+  "published examples 4 and 6, claim 6": {
+   "formula_cells": 2436,
+   "different": 0
+  },
+  "notice on a Saturday afternoon, and example 5, claim 2": {
+   "formula_cells": 2436,
+   "different": 0
+  },
+  "notice on a Saturday afternoon, and example 5, claim 4": {
+   "formula_cells": 2436,
+   "different": 0
+  },
+  "notice on a Saturday afternoon, and example 5, claim 6": {
+   "formula_cells": 2436,
+   "different": 0
+  }
+ }
+}
