@@ -1,0 +1,133 @@
+{
+ "voyages": {
+  "cement": {
+   "days": {
+    "published": 35.37,
+    "ours": 35.37,
+    "difference_percent": 0.01
+   },
+   "fuel oil, t": {
+    "published": 685.66,
+    "ours": 685.88,
+    "difference_percent": 0.03
+   },
+   "diesel oil, t": {
+    "published": 53.87,
+    "ours": 53.88,
+    "difference_percent": 0.02
+   },
+   "fuel cost": {
+    "published": 471255.95,
+    "ours": 471398.03,
+    "difference_percent": 0.03
+   },
+   "cargo the ship can lift, t": {
+    "published": 57124.87,
+    "ours": 57124.87,
+    "difference_percent": 0.0
+   },
+   "net freight": {
+    "published": 1191093.75,
+    "ours": 1191093.75,
+    "difference_percent": 0.0
+   },
+   "surplus": {
+    "published": 427837.8,
+    "ours": 427695.72,
+    "difference_percent": -0.03
+   },
+   "per day": {
+    "published": 12096.06,
+    "ours": 12091.02,
+    "difference_percent": -0.04
+   },
+   "per day before 3.75 % commission": {
+    "published": 12567.27,
+    "ours": 12562.1,
+    "difference_percent": -0.04
+   }
+  },
+  "coal": {
+   "days": {
+    "published": 18.7,
+    "ours": 18.71,
+    "difference_percent": 0.03
+   },
+   "fuel, t": {
+    "published": 298,
+    "ours": 298.42,
+    "difference_percent": 0.14
+   },
+   "fuel cost": {
+    "published": 173000,
+    "ours": 173085.38,
+    "difference_percent": 0.05
+   },
+   "commission": {
+    "published": 23906,
+    "ours": 23906.25,
+    "difference_percent": 0.0
+   },
+   "net for the voyage": {
+    "published": 330594,
+    "ours": 330508.37,
+    "difference_percent": -0.03
+   },
+   "per day": {
+    "published": 17680,
+    "ours": 17669.4,
+    "difference_percent": -0.06
+   }
+  }
+ },
+ "laytime": {
+  "1": {
+   "shows": "unless used: Sunday work counts, rain on demurrage counts",
+   "published_minutes": 2010,
+   "our_minutes": 2010,
+   "published_usd": 2512.5,
+   "our_usd": 2512.5,
+   "note": "The source prints 34 minutes in one line; its table and its money both say 30."
+  },
+  "2": {
+   "shows": "same stay, Sunday work does not count",
+   "published_minutes": 405,
+   "our_minutes": 405,
+   "published_usd": 506.25,
+   "our_usd": 506.25,
+   "note": ""
+  },
+  "3": {
+   "shows": "five weeks waiting for a berth",
+   "published_minutes": 45640,
+   "our_minutes": 44200,
+   "published_usd": 76066.66,
+   "our_usd": 73666.67,
+   "note": "The source counts 26 June 00:00 to 21 July 07:00 as 26 days 7 hours. It is 25 days 7 hours. The whole difference is that one day."
+  },
+  "4": {
+   "shows": "despatch, winch breakdown",
+   "published_minutes": -1770,
+   "our_minutes": -1770,
+   "published_usd": -1475.0,
+   "our_usd": -1475.0,
+   "note": ""
+  },
+  "5": {
+   "shows": "despatch on working time saved",
+   "published_minutes": -4662,
+   "our_minutes": -4662,
+   "published_usd": -3885.0,
+   "our_usd": -3885.0,
+   "note": ""
+  },
+  "6": {
+   "shows": "despatch on all time saved",
+   "published_minutes": -6102,
+   "our_minutes": -6102,
+   "published_usd": -5085.0,
+   "our_usd": -5085.0,
+   "note": "The source prints a notice at 05:48, but its table starts at 08:00 the next day, as after the 12:30 notice of example 5. We use 12:30."
+  }
+ }
+}
