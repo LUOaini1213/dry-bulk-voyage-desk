@@ -1,102 +1,106 @@
 {
- "sets": 24,
- "formula_cells": 64440,
+ "sets": 25,
+ "formula_cells": 67975,
  "different": 0,
  "each": {
   "claim 1": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   },
   "claim 2": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   },
   "claim 3": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   },
   "claim 4": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   },
   "claim 5": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   },
   "claim 6": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   },
   "claim 7": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   },
   "claim 8": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   },
   "published examples 1 and 2, claim 1": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   },
   "published examples 1 and 2, claim 3": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   },
   "published examples 1 and 2, claim 5": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
+   "different": 0
+  },
+  "published examples 1 and 2, claim 9": {
+   "formula_cells": 2719,
    "different": 0
   },
   "published examples 4 and 6, claim 2": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   },
   "published examples 4 and 6, claim 4": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   },
   "published examples 4 and 6, claim 6": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   },
   "notice on a Saturday afternoon, and example 5, claim 2": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   },
   "notice on a Saturday afternoon, and example 5, claim 4": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   },
   "notice on a Saturday afternoon, and example 5, claim 6": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   },
   "by day, correct": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   },
   "by day, rain": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   },
   "by day, shifting": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   },
   "by day, two reasons": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   },
   "by day, too little": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   },
   "by day, too long": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   },
   "half a minute, and a claim for another stay": {
-   "formula_cells": 2685,
+   "formula_cells": 2719,
    "different": 0
   }
  },

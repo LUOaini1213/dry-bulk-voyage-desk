@@ -28,18 +28,18 @@ The rules follow the [Laytime Definitions for Charter Parties 2013](https://bimc
 | {{example.cargoes.1.name}} | Vung Tau to {{example.cargoes.1.ends}} | {{example.cargoes.1.freight}} | {{example.cargoes.1.days}} | {{example.cargoes.1.alone}} | {{example.cargoes.1.back}} |
 | {{example.cargoes.2.name}} | Fremantle to {{example.cargoes.2.ends}} | {{example.cargoes.2.freight}} | {{example.cargoes.2.days}} | **{{example.cargoes.2.alone}}** | {{example.cargoes.2.back}} |
 
-The wheat has the highest freight and looks best on its own, but it leaves the ship in Korea. *Round trip* adds the empty trip back to Singapore, so that all three start and end at the same place. Then the short coal voyage with the lowest freight comes first.
+The freights are made up; they were set so that the round trips earn about what was [reported for such ships](docs/sources.md) in December 2026. The wheat has the highest freight and looks best on its own, but it leaves the ship in Korea. *Round trip* adds the empty trip back to Singapore, so that all three start and end at the same place. Then the short coal voyage with the lowest freight comes first.
 
-**2. Which freight and which speed?** To earn {{example.target}} USD a day on the round trip, the coal needs {{example.cargoes.0.needed_back}} USD/t. At today's fuel price the coal voyage earns most at {{example.speeds.rows.2.best_knots}} knots; at half that price, at {{example.speeds.rows.0.best_knots}} knots. With fuel 20 % dearer the coal voyage earns {{example.what_if.1.per_day}} USD a day, not {{example.what_if.0.per_day}}.
+**2. Which freight and which speed?** To earn {{example.target}} USD a day on the round trip, the coal needs {{example.cargoes.0.needed_back}} USD/t. At today's fuel price the coal voyage earns most at {{example.speeds.rows.2.best_knots}} knots, though 12 to 13 knots are almost the same; with fuel 20 % dearer, at {{example.speeds.rows.3.best_knots}} knots. At 12 knots, dearer fuel brings it from {{example.what_if.0.per_day}} down to {{example.what_if.1.per_day}} USD a day.
 
 **3. Who pays whom after the port stay?**
 
 | Port | Time allowed | Time used | Result |
 |---|---|---|---|
 | Loading, Sundays and holidays excepted unless used | {{example.stays.load.allowed_h}} h | {{example.stays.load.used_h}} h and {{example.stays.load.demurrage_h}} h on demurrage | charterer pays **{{example.stays.load.usd}} USD** demurrage |
-| Discharging, Sundays and holidays included | {{example.stays.discharge.allowed_h}} h | {{example.stays.discharge.used_h}} h, {{example.stays.discharge.saved_h}} h saved | owner pays **3,500 USD** despatch |
+| Discharging, Sundays and holidays included | {{example.stays.discharge.allowed_h}} h | {{example.stays.discharge.used_h}} h, {{example.stays.discharge.saved_h}} h saved | owner pays **{{example.stays.discharge.despatch_usd}} USD** despatch |
 
-**4. Is the claim right?** Seven errors were planted, one per claim, then all at once. Every one is found under its own name, and the amounts add up to the whole difference. A claim may also list whole days; if two reasons are possible in one day, the sheet says so.
+**4. Is the claim right?** Seven errors were planted, one per claim, then all at once. Every one is found under its own name, and the amounts add up to the whole difference. A claim may also list whole days; if two reasons are possible in one day, the sheet says so. A line that differs by less than one dollar counts as rounding: it is shown, not called an error.
 
 | Planted error | Claimed USD | Too high by | Rests on |
 |---|---|---|---|
@@ -69,7 +69,7 @@ The wheat has the highest freight and looks best on its own, but it leaves the s
 - The voyages differ by rounding only. For the cement voyage we had to read two things out of its figures: loading days are stretched by 7/5 for weekends, and the canal day burns no fuel. Its page then adds the commission back and calls {{published.voyages.cement.per day before commission.published}} its equivalent; ours is {{published.voyages.cement.per day before commission.ours}}.
 - **Laytime example 3 differs by one day:** the source counts 26 June 00:00 to 21 July 07:00 as 26 days 7 hours; it is 25 days 7 hours.
 - Example 6 prints a notice time that does not fit its own table. We use the time that does, from example 5.
-- On {{random_stays.stays}} random port stays a second program, which walks through the stay minute by minute, gave the same result every time. {{random_stays.correct_claims}} correct claims raised {{random_stays.false_alarms}} false alarms. Both programs have the same author, so a rule misread once would be misread twice; the published examples guard against that.
+- On {{random_stays.stays}} random port stays a second program, which walks through the stay minute by minute, gave the same result every time. {{random_stays.correct_claims}} correct claims, each to the cent, rounded to whole dollars and with the cents cut off, raised {{random_stays.false_alarms}} false alarms. Both programs have the same author, so a rule misread once would be misread twice; the published examples guard against that.
 - The workbook was recalculated in WPS Spreadsheets with {{workbook_other_inputs.sets}} other sets of inputs: {{workbook_other_inputs.formula_cells}} more cells, {{workbook_other_inputs.different}} different. It has not been opened in Microsoft Excel.
 - {{mutations.planted}} mistakes were planted in the code, one at a time. The tests noticed {{mutations.noticed}}.
 - The same three sums by hand: [docs/by_hand.md](docs/by_hand.md). Rules and marks were [written down first](docs/design.md).
@@ -96,7 +96,8 @@ python tools/mutation_check.py     # plants {{mutations.planted}} mistakes, some
 ## What is assumed, and limits
 
 - **Public:** size and fuel use of the Baltic Handysize index ship, Singapore fuel prices of 1 to 22 December 2026, distances from a US government table. Links, dates and every entry used: [docs/sources.md](docs/sources.md).
-- **Assumed:** freight, commissions, port costs, port times, fuel in port, weather margin, stowage and what is on board at loading. The daily earnings say nothing about a real market: on the round trip they are about half of what the Baltic Handysize routes averaged in the week to 18 December 2026, [about 20,700 USD a day](https://cyprusshippingnews.com/2026/12/23/panamax-ballasters-build-as-indonesian-loadings-ease/).
+- **Assumed:** freight, commissions, port costs, port times, fuel in port, weather margin, stowage and what is on board at loading. The freights were chosen by looking at the result: the Baltic Handysize routes averaged [20,697 USD a day](https://cyprusshippingnews.com/2026/12/23/panamax-ballasters-build-as-indonesian-loadings-ease/) on 18 December 2026, and a 38,000 t ship next to Singapore was reported [fixed at 17,000](https://theedgemalaysia.com/node/830384). So the level of the earnings proves nothing.
+- Cam Pha and Kwinana, where much clinker and grain is loaded, are not in the public distance table; Vung Tau and Fremantle are.
 - The index ship's fuel figures are for an older fuel grade; the same tonnes are used at today's low-sulphur price. Below 12 knots the fuel curve leaves the published points.
 - Daily earnings are after commission; market hire is quoted before it. Take 5 % off a hire before you compare.
 - The round trip treats Singapore as the place where the next cargo is found. If the far port has good cargoes, the column "voyage alone" is nearer the truth.
@@ -110,6 +111,6 @@ Code: MIT, Wenjie Luo.
 
 1. 这个 Excel 工作簿算三件事：一个散货航次每天赚多少，一次靠港该付滞期费还是速遣费，对方的滞期费账单错在哪里。Python 把同样的数再算一遍，{{workbook.formula_cells}} 个公式格全部一致。
 2. 三票货比较：小麦运价最高、单看航次最好，但船停在韩国；加上空船回新加坡这一段，运价最低的短程煤炭反而每天赚得最多。
-3. 装港允许 {{example.stays.load.allowed_h}} 小时，超了 {{example.stays.load.demurrage_h}} 小时，滞期费 {{example.stays.load.usd}} 美元；卸港省了 {{example.stays.discharge.saved_h}} 小时，速遣费 3,500 美元。
+3. 装港允许 {{example.stays.load.allowed_h}} 小时，超了 {{example.stays.load.demurrage_h}} 小时，滞期费 {{example.stays.load.usd}} 美元；卸港省了 {{example.stays.discharge.saved_h}} 小时，速遣费 {{example.stays.discharge.despatch_usd}} 美元。
 4. 用别人公开的 2 个航次算例和 6 个装卸时间算例核对过：航次只差在取整，装卸时间 5 个完全一致，另一个是原文多数了一天。
-5. 船名、货物、运价、港口记录和账单都是编的；船型油耗、油价、距离有公开出处。这是学习用的例子，不代表真实行情。
+5. 船名、货物、运价、港口记录和账单都是编的；船型油耗、油价、距离有公开出处。运价是照着 2026 年 12 月公开报道的租金水平定的，不是真实成交。这是学习用的例子。

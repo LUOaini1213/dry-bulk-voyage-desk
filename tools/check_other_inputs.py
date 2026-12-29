@@ -2,6 +2,7 @@
 
 The formulas do not change with the inputs (a test checks that), so this shows that a changed cell changes the result, and correctly.
 """
+import math
 import sys
 import tempfile
 from dataclasses import replace
@@ -21,7 +22,7 @@ from desk.study import correct_claim  # noqa: E402
 
 
 def with_errors(c: Claim) -> tuple:
-    """The correct claim and seven wrong ones that the example does not contain."""
+    """The correct claim and wrong ones that the example does not contain; the last is correct in whole dollars."""
     p = c.periods
     long = max(range(len(p)), key=lambda i: p[i][2])
     short = tuple((a, b, m // 2 if i == long else m) for i, (a, b, m) in enumerate(p))
@@ -31,7 +32,8 @@ def with_errors(c: Claim) -> tuple:
     return (c, replace(c, name="allowed wrong", allowed=c.allowed + 300), replace(c, name="taken off wrongly", on_demurrage=c.on_demurrage + 90),
             replace(c, name="time left out", periods=short, counted=total(short)), replace(c, name="too much time", periods=more, counted=total(more)),
             replace(c, name="everything counted", periods=everything, counted=total(everything), on_demurrage=max(0, total(everything) - c.allowed)),
-            replace(c, name="wrong amount", amount=c.amount + 1234.5), replace(c, name="wrong rate", rate=c.rate * 2, amount=c.on_demurrage / 1440 * c.rate * 2))
+            replace(c, name="wrong amount", amount=c.amount + 1234.5), replace(c, name="wrong rate", rate=c.rate * 2, amount=c.on_demurrage / 1440 * c.rate * 2),
+            replace(c, name="correct, whole dollars", amount=math.floor(c.amount) + 1))
 
 
 def by_day(name: str, **hours) -> Claim:
@@ -40,7 +42,7 @@ def by_day(name: str, **hours) -> Claim:
     days = [int(k[1:]) for k in h]
     periods = tuple((cases.t(7, 15, 30) if d == 7 else cases.t(d, 0), cases.t(16, 9) if d == 16 else cases.t(d + 1, 0), round(60 * v)) for d, v in zip(days, h.values()))
     total = sum(m for _, _, m in periods)
-    return Claim(name, 108 * 60, 14000, periods, total, total - 108 * 60, (total - 108 * 60) / 1440 * 14000)
+    return Claim(name, 108 * 60, 18000, periods, total, total - 108 * 60, (total - 108 * 60) / 1440 * 18000)
 
 
 def other_inputs() -> dict:
@@ -55,7 +57,7 @@ def other_inputs() -> dict:
     sets = {"published examples 1 and 2": (stay(1), stay(2), 1), "published examples 4 and 6": (stay(4), stay(6), 2), "notice on a Saturday afternoon, and example 5": (saturday, stay(5), 0)}
     for i, (name, (a, b, chosen)) in enumerate(sets.items()):
         claims = with_errors(correct_claim(*a))
-        for no in (2, 4, 6) if i else (1, 3, 5):
+        for no in (2, 4, 6) if i else (1, 3, 5, 9):
             out[f"{name}, claim {no}"] = w.Inputs(ship=ship, cargoes=canal, market=Market(555, 801, 0.08), chosen=chosen, target=17500, speeds=tuple(11 + k / 4 for k in range(9)),
                                                   levels=(0.4, 0.9, 1.1, 1.6, 2.0), load=a, discharge=b, claims=claims, claim_no=no)
     days = (by_day("by day, correct"), by_day("by day, rain", d9=24, d13=21), by_day("by day, shifting", d8=20), by_day("by day, two reasons", d8=24, d10=24),

@@ -1,7 +1,7 @@
 # Dry bulk voyage desk
 
 This Excel workbook works out what a dry bulk voyage earns per day, how much demurrage or despatch a port stay leads to, and where a demurrage claim is wrong.
-A Python program does the same sums a second time, and all 2,685 formula cells agree with it.
+A Python program does the same sums a second time, and all 2,719 formula cells agree with it.
 **It is a learning example.** The ship's name, cargoes, freight, port stays and claims are made up; ship data, fuel prices and distances come from public sources.
 
 ![The time sheet of the load port: each line shows whether time counts and why; red lines are on demurrage](docs/time_sheet.png)
@@ -24,34 +24,34 @@ The rules follow the [Laytime Definitions for Charter Parties 2013](https://bimc
 
 | Cargo | Route | Freight USD/t | Days | USD a day, voyage alone | USD a day, round trip |
 |---|---|---|---|---|---|
-| A coal | Balikpapan to Port Klang | 14.50 | 21.2 | 11,177 | **10,316** |
-| B clinker | Vung Tau to Colombo | 17.80 | 23.7 | 13,529 | 8,237 |
-| C wheat | Fremantle to Incheon | 32.50 | 34.2 | **14,271** | 8,324 |
+| A coal | Balikpapan to Port Klang | 19.50 | 21.2 | 19,009 | **17,874** |
+| B clinker | Vung Tau to Colombo | 24.00 | 23.7 | 22,488 | 15,441 |
+| C wheat | Fremantle to Incheon | 43.00 | 34.2 | **23,882** | 15,878 |
 
-The wheat has the highest freight and looks best on its own, but it leaves the ship in Korea. *Round trip* adds the empty trip back to Singapore, so that all three start and end at the same place. Then the short coal voyage with the lowest freight comes first.
+The freights are made up; they were set so that the round trips earn about what was [reported for such ships](docs/sources.md) in December 2026. The wheat has the highest freight and looks best on its own, but it leaves the ship in Korea. *Round trip* adds the empty trip back to Singapore, so that all three start and end at the same place. Then the short coal voyage with the lowest freight comes first.
 
-**2. Which freight and which speed?** To earn 11,000 USD a day on the round trip, the coal needs 14.95 USD/t. At today's fuel price the coal voyage earns most at 10.5 knots; at half that price, at 14 knots. With fuel 20 % dearer the coal voyage earns 8,861 USD a day, not 10,316.
+**2. Which freight and which speed?** To earn 17,500 USD a day on the round trip, the coal needs 19.25 USD/t. At today's fuel price the coal voyage earns most at 12.5 knots, though 12 to 13 knots are almost the same; with fuel 20 % dearer, at 11.5 knots. At 12 knots, dearer fuel brings it from 17,874 down to 16,420 USD a day.
 
 **3. Who pays whom after the port stay?**
 
 | Port | Time allowed | Time used | Result |
 |---|---|---|---|
-| Loading, Sundays and holidays excepted unless used | 108 h | 108 h and 36 h on demurrage | charterer pays **21,000 USD** demurrage |
-| Discharging, Sundays and holidays included | 144 h | 132 h, 12 h saved | owner pays **3,500 USD** despatch |
+| Loading, Sundays and holidays excepted unless used | 108 h | 108 h and 36 h on demurrage | charterer pays **27,000 USD** demurrage |
+| Discharging, Sundays and holidays included | 144 h | 132 h, 12 h saved | owner pays **4,500 USD** despatch |
 
-**4. Is the claim right?** Seven errors were planted, one per claim, then all at once. Every one is found under its own name, and the amounts add up to the whole difference. A claim may also list whole days; if two reasons are possible in one day, the sheet says so.
+**4. Is the claim right?** Seven errors were planted, one per claim, then all at once. Every one is found under its own name, and the amounts add up to the whole difference. A claim may also list whole days; if two reasons are possible in one day, the sheet says so. A line that differs by less than one dollar counts as rounding: it is shown, not called an error.
 
 | Planted error | Claimed USD | Too high by | Rests on |
 |---|---|---|---|
-| none | 21,000 | 0 | |
-| rain counted as laytime | 27,417 | 6,417 | weather working days; rain in the statement of facts |
-| Sunday counted | 30,333 | 9,333 | Sundays and holidays excepted |
-| laytime started at the notice, without turn time | 28,000 | 7,000 | notice and turn time |
-| wrong daily rate | 22,500 | 1,500 | charter party |
-| rain taken off after demurrage had begun | 17,500 | -3,500 | once on demurrage, always on demurrage |
-| lines added up wrongly | 35,000 | 14,000 | arithmetic |
-| part of a day charged as a whole day | 28,000 | 7,000 | part of a day counts pro rata |
-| all seven at once | 60,000 | 39,000 | |
+| none | 27,000 | 0 | |
+| rain counted as laytime | 35,250 | 8,250 | weather working days; rain in the statement of facts |
+| Sunday counted | 39,000 | 12,000 | Sundays and holidays excepted |
+| laytime started at the notice, without turn time | 36,000 | 9,000 | notice and turn time |
+| wrong daily rate | 28,500 | 1,500 | charter party |
+| rain taken off after demurrage had begun | 22,500 | -4,500 | once on demurrage, always on demurrage |
+| lines added up wrongly | 45,000 | 18,000 | arithmetic |
+| part of a day charged as a whole day | 36,000 | 9,000 | part of a day counts pro rata |
+| all seven at once | 76,000 | 49,000 | |
 
 ## How it was checked
 
@@ -69,9 +69,9 @@ The wheat has the highest freight and looks best on its own, but it leaves the s
 - The voyages differ by rounding only. For the cement voyage we had to read two things out of its figures: loading days are stretched by 7/5 for weekends, and the canal day burns no fuel. Its page then adds the commission back and calls 12,567.27 its equivalent; ours is 12,562.1.
 - **Laytime example 3 differs by one day:** the source counts 26 June 00:00 to 21 July 07:00 as 26 days 7 hours; it is 25 days 7 hours.
 - Example 6 prints a notice time that does not fit its own table. We use the time that does, from example 5.
-- On 500 random port stays a second program, which walks through the stay minute by minute, gave the same result every time. 150 correct claims raised 0 false alarms. Both programs have the same author, so a rule misread once would be misread twice; the published examples guard against that.
-- The workbook was recalculated in WPS Spreadsheets with 24 other sets of inputs: 64,440 more cells, 0 different. It has not been opened in Microsoft Excel.
-- 51 mistakes were planted in the code, one at a time. The tests noticed 51.
+- On 500 random port stays a second program, which walks through the stay minute by minute, gave the same result every time. 150 correct claims, each to the cent, rounded to whole dollars and with the cents cut off, raised 0 false alarms. Both programs have the same author, so a rule misread once would be misread twice; the published examples guard against that.
+- The workbook was recalculated in WPS Spreadsheets with 25 other sets of inputs: 67,975 more cells, 0 different. It has not been opened in Microsoft Excel.
+- 54 mistakes were planted in the code, one at a time. The tests noticed 54.
 - The same three sums by hand: [docs/by_hand.md](docs/by_hand.md). Rules and marks were [written down first](docs/design.md).
 
 ## Use it
@@ -83,7 +83,7 @@ python -m pip install -r requirements.txt
 python -m pytest
 python run.py results              # works everything out again
 python run.py workbook             # writes and recalculates the workbook; Windows with WPS Spreadsheets
-python tools/mutation_check.py     # plants 51 mistakes, some minutes
+python tools/mutation_check.py     # plants 54 mistakes, some minutes
 ```
 
 | File | What is in it |
@@ -96,7 +96,8 @@ python tools/mutation_check.py     # plants 51 mistakes, some minutes
 ## What is assumed, and limits
 
 - **Public:** size and fuel use of the Baltic Handysize index ship, Singapore fuel prices of 1 to 22 December 2026, distances from a US government table. Links, dates and every entry used: [docs/sources.md](docs/sources.md).
-- **Assumed:** freight, commissions, port costs, port times, fuel in port, weather margin, stowage and what is on board at loading. The daily earnings say nothing about a real market: on the round trip they are about half of what the Baltic Handysize routes averaged in the week to 18 December 2026, [about 20,700 USD a day](https://cyprusshippingnews.com/2026/12/23/panamax-ballasters-build-as-indonesian-loadings-ease/).
+- **Assumed:** freight, commissions, port costs, port times, fuel in port, weather margin, stowage and what is on board at loading. The freights were chosen by looking at the result: the Baltic Handysize routes averaged [20,697 USD a day](https://cyprusshippingnews.com/2026/12/23/panamax-ballasters-build-as-indonesian-loadings-ease/) on 18 December 2026, and a 38,000 t ship next to Singapore was reported [fixed at 17,000](https://theedgemalaysia.com/node/830384). So the level of the earnings proves nothing.
+- Cam Pha and Kwinana, where much clinker and grain is loaded, are not in the public distance table; Vung Tau and Fremantle are.
 - The index ship's fuel figures are for an older fuel grade; the same tonnes are used at today's low-sulphur price. Below 12 knots the fuel curve leaves the published points.
 - Daily earnings are after commission; market hire is quoted before it. Take 5 % off a hire before you compare.
 - The round trip treats Singapore as the place where the next cargo is found. If the far port has good cargoes, the column "voyage alone" is nearer the truth.
@@ -108,8 +109,8 @@ Code: MIT, Wenjie Luo.
 
 ## 中文摘要
 
-1. 这个 Excel 工作簿算三件事：一个散货航次每天赚多少，一次靠港该付滞期费还是速遣费，对方的滞期费账单错在哪里。Python 把同样的数再算一遍，2,685 个公式格全部一致。
+1. 这个 Excel 工作簿算三件事：一个散货航次每天赚多少，一次靠港该付滞期费还是速遣费，对方的滞期费账单错在哪里。Python 把同样的数再算一遍，2,719 个公式格全部一致。
 2. 三票货比较：小麦运价最高、单看航次最好，但船停在韩国；加上空船回新加坡这一段，运价最低的短程煤炭反而每天赚得最多。
-3. 装港允许 108 小时，超了 36 小时，滞期费 21,000 美元；卸港省了 12 小时，速遣费 3,500 美元。
+3. 装港允许 108 小时，超了 36 小时，滞期费 27,000 美元；卸港省了 12 小时，速遣费 4,500 美元。
 4. 用别人公开的 2 个航次算例和 6 个装卸时间算例核对过：航次只差在取整，装卸时间 5 个完全一致，另一个是原文多数了一天。
-5. 船名、货物、运价、港口记录和账单都是编的；船型油耗、油价、距离有公开出处。这是学习用的例子，不代表真实行情。
+5. 船名、货物、运价、港口记录和账单都是编的；船型油耗、油价、距离有公开出处。运价是照着 2026 年 12 月公开报道的租金水平定的，不是真实成交。这是学习用的例子。

@@ -195,7 +195,7 @@ def write_voyage(p: Page, x: Inputs) -> dict:
         p.text(f"E{row}", note, color="595959")
 
     dist = "public: Pub. 151, sheet Terms and sources"
-    typed("name", "Cargo", "name", "made up, like everything below that is not marked public")
+    typed("name", "Cargo", "name", "made up; the ports are ones the public distance table has: it has no Cam Pha and no Kwinana")
     typed("from", "Loads at", "load_port", "")
     typed("to", "Discharges at", "discharge_port", "")
     typed("nb", f"Ballast from {cases.OPEN_PORT}, miles", "ballast_nm", dist, USD)
@@ -203,7 +203,7 @@ def write_voyage(p: Page, x: Inputs) -> dict:
     typed("nr", f"Empty back to {cases.OPEN_PORT}, miles", "back_nm", dist, USD)
     typed("max", "Cargo offered, t", "contract_t", "the most the charterer wants to ship", USD)
     typed("sf", "Stowage factor, m³/t", "stowage_m3_t", "space one tonne takes in the hold; assumption", USD2)
-    typed("rate", "Freight, USD/t", "freight", "", USD2)
+    typed("rate", "Freight, USD/t", "freight", "made up, set so that the round trips earn about what was reported for such ships in December 2026", USD2)
     typed("com", "Commissions, all together", "commission", "", "0.00%")
     typed("lr", "Loading, t a day", "load_rate", "expected, not the contract rate", USD)
     typed("dr", "Discharging, t a day", "discharge_rate", "", USD)
@@ -613,6 +613,8 @@ def write_claim(p: Page, x: Inputs, a: dict) -> dict:
     basis |= dict((cl.LEFT_OUT, cl.TOO_LONG, cl.SEVERAL, cl.OUTSIDE, *cl.HEAD.values()))
     per_h = f"{own('dem')}/24"
     lines, idx = lambda k: f"${k}${CLAIM0}:${k}${end}", {n: 15 + i for i, n in enumerate(names)}
+    every = cl.pieces(c, s, terms)
+    p.head(14, ["before the one dollar rule: h", "USD"], 11)
     H = lambda key: idx[cl.HEAD[key][0]]
     for n in names:
         r = idx[n]
@@ -621,29 +623,37 @@ def write_claim(p: Page, x: Inputs, a: dict) -> dict:
         p.text(f"A{r}", n)
         p.text(f"F{r}", basis[n], color="595959")
         if n in LINE_CAUSES:
-            fh, fm = f'=SUMIF({lines("I")},A{r},{lines("G")})', f"=C{r}*{per_h}"
+            fh, fm = f'=SUMIF({lines("I")},A{r},{lines("G")})', f"=K{r}*{per_h}"
         elif r == H("missing"):
-            fh, fm = f"=ROUND((SUM({lines('F')})-D9)*60,0)/60", f"=C{r}*{per_h}"
+            fh, fm = f"=ROUND((SUM({lines('F')})-D9)*60,0)/60", f"=K{r}*{per_h}"
         elif r == H("allowed"):
-            fh, fm = "=ROUND(-E8*60,0)/60", f"=C{r}*{per_h}"
+            fh, fm = "=ROUND(-E8*60,0)/60", f"=K{r}*{per_h}"
         elif r == H("adding"):
-            fh, fm = f"=ROUND((C9-SUM({lines('E')}))*60,0)/60", f"=C{r}*{per_h}"
+            fh, fm = f"=ROUND((C9-SUM({lines('E')}))*60,0)/60", f"=K{r}*{per_h}"
         elif r == H("taking"):
-            fh, fm = "=ROUND((C10-(C9-C8))*60,0)/60", f"=C{r}*{per_h}"
+            fh, fm = "=ROUND((C10-(C9-C8))*60,0)/60", f"=K{r}*{per_h}"
         elif r == H("rate"):
             fh, fm = "=0", "=C10/24*E11"
         elif r == H("amount"):
-            fh, fm = "=0", "=IF(ABS(C12-C10/24*C11)<0.005,0,C12-C10/24*C11)"
+            fh, fm = "=0", "=C12-C10/24*C11"
         else:
-            fh, fm = "=MIN(0,ROUND((D9-D8)*60,0)/60)", f"=C{r}*{per_h}"
-        p.put(f"C{r}", fh, hours, "+0.00;-0.00;0")
-        p.put(f"D{r}", fm, money, "+#,##0.00;-#,##0.00;0")
-    t = 15 + len(names)
+            fh, fm = "=MIN(0,ROUND((D9-D8)*60,0)/60)", f"=K{r}*{per_h}"
+        raw = hit if n in LINE_CAUSES else [f for f in every if f.cause == n]
+        p.put(f"K{r}", fh, sum(f.minutes for f in raw) / 60, "+0.00;-0.00;0", grey=True)
+        p.put(f"L{r}", fm, sum(f.money for f in raw), "+#,##0.00;-#,##0.00;0", grey=True)
+        rule = "={}" if n in LINE_CAUSES else f"=IF(ABS(L{r})<{cl.ONE_DOLLAR},0,{{}})"      # periods have had the one dollar rule already
+        p.put(f"C{r}", rule.format(f"K{r}"), hours, "+0.00;-0.00;0")
+        p.put(f"D{r}", rule.format(f"L{r}"), money, "+#,##0.00;-#,##0.00;0")
+    small = 15 + len(names)                                           # lines below one dollar: heads, and periods that got no name
+    p.text(f"A{small}", cl.ROUNDING[0])
+    p.text(f"F{small}", cl.ROUNDING[1], color="595959")
+    p.put(f"D{small}", f"=SUM(L15:L{small - 1})-SUM(D15:D{small - 1})+SUM({lines('H')})-SUM(L15:L{14 + len(LINE_CAUSES)})", cl.rounding(c, s, terms), "+#,##0.00;-#,##0.00;0")
+    t = small + 1
     p.text(f"A{t}", "All differences", bold=True)
-    p.put(f"D{t}", f"=SUM(D15:D{t - 1})", sum(f.money for f in found), "+#,##0.00;-#,##0.00;0", bold=True)
+    p.put(f"D{t}", f"=SUM(D15:D{t - 1})", sum(f.money for f in every), "+#,##0.00;-#,##0.00;0", bold=True)
     p.put(f"F{t}", f'=IF(ABS(D{t}-E12)<0.01,"adds up to the whole difference","does not add up")', "adds up to the whole difference", bold=True)
-    p.lines(f"A15:J{t - 1}", "ABS($D15)>0.004", fill=PatternFill("solid", bgColor="F8CBAD"))
-    p.text(f"A{t + 1}", "Every difference is priced at the own demurrage rate; the claimed rate and amount follow in lines of their own. Plus: the claim is too high.", color="595959")
+    p.lines(f"A15:J{small - 1}", "ABS($D15)>0.004", fill=PatternFill("solid", bgColor="F8CBAD"))
+    p.text(f"A{t + 1}", "Every difference is priced at the own demurrage rate; the claimed rate and amount follow in lines of their own. Plus: the claim is too high. A line below one dollar is rounding and is not marked.", color="595959")
     p.text(f"A{t + 2}", "An error that lets laytime run out before a rain period or a Sunday pulls that period in as well, so a second line can follow from the first.", color="595959")
 
     p.head(CLAIM0 - 1, ["From", "To", "State at from", "Own time sheet at from", "Claim, h", "Own, h", "Difference, h", "USD", "What is wrong", "Rests on"])
@@ -669,7 +679,7 @@ def write_claim(p: Page, x: Inputs, a: dict) -> dict:
         at = [[k for k, q in enumerate(s.lines, 1) if q.start <= u][-1] for u in (u0, u1)]
         line = s.lines[at[0] - 1]
         diff = claimed - (t1 - t0)
-        cause, rests = cl.cause(s, per[0], per[1], claimed, t1 - t0) if per and diff else ("", "")
+        cause, rests = cl.cause(s, per[0], per[1], claimed, t1 - t0) if per and abs(diff) / 1440 * terms.demurrage >= cl.ONE_DOLLAR else ("", "")
         mins = lambda t: lt.minutes(a["base_date"], t)
         for k, cell, u in (("Z", "A", u0), ("AA", "B", u1)):
             p.put(f"{k}{n}", when(f"MAX(ROUND(({cell}{n}-{own('base')})*1440,0),{ref}$L${LINE0})"), blank(lambda: mins(u)), grey=True)
@@ -694,13 +704,13 @@ def write_claim(p: Page, x: Inputs, a: dict) -> dict:
         fits = lambda what: f"INDEX({names4},MATCH({what},{four},0))"
         more = (f'IF(AA{n}<=Z{n},"{cl.OUTSIDE[0]}",IF(ROUND(E{n}*60,0)>AA{n}-Z{n},"{cl.TOO_LONG[0]}",IF(SUM({four})=0,"{cl.OUTSIDE[0]}",'
                 f'IF(COUNTIF({four},">0")=1,{fits(f"MAX({four})")},IF(COUNTIF({four},ROUND(G{n}*60,0))=1,{fits(f"ROUND(G{n}*60,0)")},"{cl.SEVERAL[0]}")))))')
-        p.put(f"I{n}", when(f'IF(G{n}=0,"",IF(G{n}<0,{less},{more}))'), blank(lambda: cause))
+        p.put(f"I{n}", when(f'IF(ABS(H{n})<{cl.ONE_DOLLAR},"",IF(G{n}<0,{less},{more}))'), blank(lambda: cause))
         look = f"INDEX('Terms and sources'!$D${CAUSE0}:$D${CAUSE0 + len(cl.CAUSES) - 1},MATCH(D{n},'Terms and sources'!$A${CAUSE0}:$A${CAUSE0 + len(cl.CAUSES) - 1},0))"
-        p.put(f"J{n}", when(f'IF(G{n}=0,"",IF(AND(I{n}="{cl.LEFT_OUT[0]}",ISNUMBER(SEARCH("worked",D{n}))),{look},INDEX($F$15:$F${t - 1},MATCH(I{n},$A$15:$A${t - 1},0))))'), blank(lambda: rests))
-    p.lines(f"A{CLAIM0}:J{end}", f'AND(ISNUMBER($G{CLAIM0}),N($G{CLAIM0})<>0)', fill=PatternFill("solid", bgColor="F8CBAD"))
+        p.put(f"J{n}", when(f'IF(I{n}="","",IF(AND(I{n}="{cl.LEFT_OUT[0]}",ISNUMBER(SEARCH("worked",D{n}))),{look},INDEX($F$15:$F${t - 1},MATCH(I{n},$A$15:$A${t - 1},0))))'), blank(lambda: rests))
+    p.lines(f"A{CLAIM0}:J{end}", f'$I{CLAIM0}<>""', fill=PatternFill("solid", bgColor="F8CBAD"))
     p.lines(f"C{CLAIM0}:J{end}", f'$A{CLAIM0}<>""', border=THIN)
     p.ws.print_area = f"A1:J{end}"
-    return dict(total=f"Claim!$D${t}", ok=f"Claim!$F${t}", rows={n: r for n, r in idx.items()}, found=found, claim=c)
+    return dict(total=f"Claim!$D${t}", ok=f"Claim!$F${t}", rows=idx | {cl.ROUNDING[0]: small}, found=found, rounding=cl.rounding(c, s, terms), claim=c)
 
 
 # ---------------------------------------------------------------------------------------------------- Terms and sources
@@ -741,7 +751,7 @@ def write_terms(p: Page, x: Inputs) -> None:
         ("Fuel prices", "ENGINE, Singapore averages 1 to 22 Dec 2026", "https://engine.online/news/east-of-suez-market-update-22-dec-85e6 , 28 Dec 2026"),
         ("Distances", "US NGA, Pub. 151, 11th edition 2001", "msi.nga.mil, read in the archived copy of 24 May 2024 on web.archive.org; the entries used are listed in docs/sources.md"),
         ("Meaning of the terms", "Laytime Definitions for Charter Parties 2013", "https://bimco.org/media/qy2neqim/laytime-definitions-for-charter-parties-2013-v2.pdf , 28 Dec 2026"),
-        ("Cargoes, freight, commissions, port costs, port times", "made up", "not market data: on the round trip about half of what the Baltic Handysize routes averaged in mid-December 2026"),
+        ("Cargoes, freight, commissions, port costs, port times", "made up", "freight set so that the round trips earn near the market reported on 18 December 2026; links in docs/sources.md"),
         ("Fuel in port, stores on board, weather margin, stowage", "assumption", ""),
         ("Both port stays and all claims", "made up", ""),
     ]
@@ -806,7 +816,7 @@ def write_start(p: Page, x: Inputs, v: dict, d: dict, a: dict, b: dict, c: dict)
     for i, (name, r) in enumerate(c["rows"].items()):
         cell = 19 + i
         p.text(f"A{cell}", "   " + name, color="404040")
-        p.put(f"D{cell}", f"=Claim!D{r}", sum(f.money for f in c["found"] if f.cause == name), "+#,##0;-#,##0;-")
+        p.put(f"D{cell}", f"=Claim!D{r}", c["rounding"] if name == cl.ROUNDING[0] else sum(f.money for f in c["found"] if f.cause == name), "+#,##0;-#,##0;-")
     end = 19 + len(c["rows"])
     p.section(end + 1, "Checks", "G")
     checks = [("Both time sheets have enough lines", f'=IF(AND({a["sheet"]}{a["r_ok"]}="yes",{b["sheet"]}{b["r_ok"]}="yes"),"yes","no")', "yes"),

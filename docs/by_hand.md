@@ -6,16 +6,16 @@ The tests hold the program to these figures.
 
 | | Step | Sum | Result |
 |---|---|---|---|
-| 1 | Freight | 30,000 t x 20 USD | 600,000 USD |
-| 2 | Commissions 5 % | 600,000 x 0.05 | 30,000 USD |
+| 1 | Freight | 30,000 t x 24 USD | 720,000 USD |
+| 2 | Commissions 5 % | 720,000 x 0.05 | 36,000 USD |
 | 3 | Ballast 1,200 miles at 12.5 knots | 1,200 / (24 x 12.5) | 4 days |
 | 4 | Laden 3,000 miles at 12.5 knots | 3,000 / 300 | 10 days |
 | 5 | Loading 3 days, discharging 3 days | | 6 days |
 | 6 | Days in all | 4 + 10 + 6 | 20 days |
 | 7 | Fuel: 20 t a day at sea, 5 t a day in port | 14 x 20 + 6 x 5 | 310 t |
-| 8 | Fuel cost at 600 USD | 310 x 600 | 186,000 USD |
-| 9 | Result after port costs of 84,000 | 600,000 - 30,000 - 186,000 - 84,000 | 300,000 USD |
-| 10 | Time charter equivalent | 300,000 / 20 | **15,000 USD a day** |
+| 8 | Fuel cost at 800 USD | 310 x 800 | 248,000 USD |
+| 9 | Result after port costs of 86,000 | 720,000 - 36,000 - 248,000 - 86,000 | 350,000 USD |
+| 10 | Time charter equivalent | 350,000 / 20 | **17,500 USD a day** |
 
 ## 2  Load port: demurrage
 
@@ -35,7 +35,7 @@ Notice on Thursday 7 January 2027 at 16:00, inside office hours. Laytime starts 
 | Fri 15 | 6 h rain, but the ship is on demurrage | 24 | |
 | Sat 16 | finished at 09:00 | 9 | **36** |
 
-36 h = 1.5 days x 14,000 USD = **21,000 USD demurrage**.
+36 h = 1.5 days x 18,000 USD = **27,000 USD demurrage**.
 
 ## 3  Discharge port: despatch
 
@@ -52,4 +52,4 @@ Notice on Monday 25 January at 10:00, before noon, so laytime starts at 13:00 th
 | Sat 30 | work | 24 | 121 |
 | Sun 31 | finished at 11:00; Sunday counts here | 11 | **132** |
 
-144 - 132 = 12 h saved = 0.5 day x 7,000 USD (half of 14,000) = **3,500 USD despatch**.
+144 - 132 = 12 h saved = 0.5 day x 9,000 USD (half of 18,000) = **4,500 USD despatch**.

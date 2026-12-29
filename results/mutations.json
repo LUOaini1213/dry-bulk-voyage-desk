@@ -1,6 +1,6 @@
 {
- "planted": 51,
- "noticed": 51,
+ "planted": 54,
+ "noticed": 54,
  "each": {
   "commission forgotten": true,
   "weather margin taken off, not added": true,
@@ -44,6 +44,9 @@
   "a day of a claim is named after its first line": true,
   "two reasons in one day: the first is taken": true,
   "rain taken off on demurrage passes as time left out": true,
+  "a correct claim in whole dollars is flagged": true,
+  "two dollars pass as rounding": true,
+  "the small lines vanish without being shown": true,
   "the extra day of the published example taken over": true,
   "workbook: rain excepted also on demurrage": true,
   "workbook: weather margin missing on the laden leg": true,

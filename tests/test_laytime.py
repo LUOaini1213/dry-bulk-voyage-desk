@@ -32,13 +32,13 @@ def test_load_port_by_hand():
     for x in s.lines:
         per_day[x.start.day] = per_day.get(x.start.day, 0) + (x.laytime + x.demurrage) / H
     assert per_day == {7: 0, 8: 18, 9: 18, 10: 8, 11: 24, 12: 0, 13: 19, 14: 24, 15: 24, 16: 9}
-    assert (s.allowed, s.used, s.on_demurrage, s.saved, s.amount) == (108 * H, 108 * H, 36 * H, 0, 21000)
+    assert (s.allowed, s.used, s.on_demurrage, s.saved, s.amount) == (108 * H, 108 * H, 36 * H, 0, 27000)
 
 
 def test_discharge_port_by_hand():
     """docs/by_hand.md, part 3"""
     s = statement(cases.DISCHARGE_TERMS, cases.DISCHARGE)
-    assert (s.starts, s.allowed, s.used, s.saved, s.on_demurrage, s.amount) == (d(25, 13), 144 * H, 132 * H, 12 * H, 0, -3500)
+    assert (s.starts, s.allowed, s.used, s.saved, s.on_demurrage, s.amount) == (d(25, 13), 144 * H, 132 * H, 12 * H, 0, -4500)
 
 
 @pytest.mark.parametrize("late, demurrage, saved", [(0, 0, 0), (1, 1, 0), (-1, 0, 1)])

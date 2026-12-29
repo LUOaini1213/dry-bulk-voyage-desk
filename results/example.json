@@ -3,44 +3,44 @@
   {
    "name": "A coal",
    "ends": "Port Klang",
-   "freight": "14.50",
+   "freight": "19.50",
    "days": 21.2,
-   "alone": 11177,
+   "alone": 19009,
    "days_back": 21.9,
-   "back": 10316,
+   "back": 17874,
    "rank_alone": 3,
    "rank_back": 1,
-   "needed_alone": "14.39",
-   "needed_back": "14.95"
+   "needed_alone": "18.54",
+   "needed_back": "19.25"
   },
   {
    "name": "B clinker",
    "ends": "Colombo",
-   "freight": "17.80",
+   "freight": "24.00",
    "days": 23.7,
-   "alone": 13529,
+   "alone": 22488,
    "days_back": 29.4,
-   "back": 8237,
+   "back": 15441,
    "rank_alone": 2,
    "rank_back": 3,
-   "needed_alone": "16.05",
-   "needed_back": "20.18"
+   "needed_alone": "20.55",
+   "needed_back": "25.77"
   },
   {
    "name": "C wheat",
    "ends": "Incheon",
-   "freight": "32.50",
+   "freight": "43.00",
    "days": 34.2,
-   "alone": 14271,
+   "alone": 23882,
    "days_back": 43.6,
-   "back": 8324,
+   "back": 15878,
    "rank_alone": 1,
    "rank_back": 2,
-   "needed_alone": "28.93",
-   "needed_back": "36.22"
+   "needed_alone": "36.03",
+   "needed_back": "45.26"
   }
  ],
- "target": 11000,
+ "target": 17500,
  "speeds": {
   "cargo": "A coal",
   "knots": [
@@ -59,75 +59,75 @@
     "fuel_price": 394,
     "best_knots": 14,
     "per_day": [
-     13318,
-     13521,
-     13694,
-     13837,
-     13953,
-     14041,
-     14104,
-     14141,
-     14155
+     20291,
+     20652,
+     20975,
+     21260,
+     21511,
+     21729,
+     21915,
+     22070,
+     22196
     ]
    },
    {
     "fuel_price": 591,
-    "best_knots": 12,
+    "best_knots": 14,
     "per_day": [
-     11863,
-     11985,
-     12069,
-     12119,
-     12134,
-     12117,
-     12067,
-     11987,
-     11876
+     18837,
+     19116,
+     19350,
+     19542,
+     19693,
+     19805,
+     19878,
+     19916,
+     19917
     ]
    },
    {
     "fuel_price": 788,
-    "best_knots": 10.5,
+    "best_knots": 12.5,
     "per_day": [
-     10409,
-     10448,
-     10445,
-     10400,
-     10316,
-     10192,
-     10031,
-     9833,
-     9598
+     17382,
+     17579,
+     17725,
+     17823,
+     17874,
+     17880,
+     17842,
+     17761,
+     17639
     ]
    },
    {
     "fuel_price": 946,
-    "best_knots": 10,
+    "best_knots": 11.5,
     "per_day": [
-     9245,
-     9219,
-     9145,
-     9025,
-     8861,
-     8653,
-     8402,
-     8109,
-     7775
+     16218,
+     16350,
+     16426,
+     16449,
+     16420,
+     16341,
+     16213,
+     16038,
+     15816
     ]
    },
    {
     "fuel_price": 1182,
-    "best_knots": 10,
+    "best_knots": 10.5,
     "per_day": [
-     7500,
-     7375,
-     7195,
-     6963,
-     6679,
-     6344,
-     5958,
-     5524,
-     5041
+     14473,
+     14506,
+     14476,
+     14386,
+     14238,
+     14031,
+     13769,
+     13452,
+     13082
     ]
    }
   ]
@@ -135,43 +135,43 @@
  "what_if": [
   {
    "change": "as estimated",
-   "per_day": 10316,
+   "per_day": 17874,
    "against": 0
   },
   {
    "change": "fuel 20 % dearer",
-   "per_day": 8861,
+   "per_day": 16420,
    "against": -1455
   },
   {
    "change": "freight 10 % lower",
-   "per_day": 8124,
-   "against": -2192
+   "per_day": 14927,
+   "against": -2948
   },
   {
    "change": "cargo 5 % smaller",
-   "per_day": 9465,
-   "against": -851
+   "per_day": 16791,
+   "against": -1083
   },
   {
    "change": "3 more days of waiting",
-   "per_day": 8873,
-   "against": -1443
+   "per_day": 15522,
+   "against": -2352
   },
   {
    "change": "port costs 20 % higher",
-   "per_day": 9450,
+   "per_day": 17008,
    "against": -866
   },
   {
    "change": "weather margin 10 % in place of 5 %",
-   "per_day": 9841,
-   "against": -474
+   "per_day": 17252,
+   "against": -623
   },
   {
    "change": "1 knot faster",
-   "per_day": 10031,
-   "against": -285
+   "per_day": 17842,
+   "against": -32
   }
  ],
  "stays": {
@@ -180,7 +180,7 @@
    "used_h": 108.0,
    "demurrage_h": 36.0,
    "saved_h": 0.0,
-   "usd": 21000,
+   "usd": 27000,
    "lines": 23
   },
   "discharge": {
@@ -188,44 +188,45 @@
    "used_h": 132.0,
    "demurrage_h": 0.0,
    "saved_h": 12.0,
-   "usd": -3500,
-   "lines": 14
+   "usd": -4500,
+   "lines": 14,
+   "despatch_usd": 4500
   }
  },
  "claims": [
   {
    "claim": "1 correct",
-   "claimed": 21000,
+   "claimed": 27000,
    "too_high_by": 0,
    "found": {}
   },
   {
    "claim": "2 rain counted",
-   "claimed": 27417,
-   "too_high_by": 6417,
+   "claimed": 35250,
+   "too_high_by": 8250,
    "found": {
-    "Rain counted as laytime": 6416.67
+    "Rain counted as laytime": 8250.0
    }
   },
   {
    "claim": "3 Sunday counted",
-   "claimed": 30333,
-   "too_high_by": 9333,
+   "claimed": 39000,
+   "too_high_by": 12000,
    "found": {
-    "Sunday or holiday counted": 9333.33
+    "Sunday or holiday counted": 12000.0
    }
   },
   {
    "claim": "4 notice too early",
-   "claimed": 28000,
-   "too_high_by": 7000,
+   "claimed": 36000,
+   "too_high_by": 9000,
    "found": {
-    "Laytime started too early": 7000.0
+    "Laytime started too early": 9000.0
    }
   },
   {
    "claim": "5 wrong rate",
-   "claimed": 22500,
+   "claimed": 28500,
    "too_high_by": 1500,
    "found": {
     "Wrong demurrage rate": 1500.0
@@ -233,40 +234,40 @@
   },
   {
    "claim": "6 rain taken off while on demurrage",
-   "claimed": 17500,
-   "too_high_by": -3500,
+   "claimed": 22500,
+   "too_high_by": -4500,
    "found": {
-    "Exception taken after demurrage began": -3500.0
+    "Exception taken after demurrage began": -4500.0
    }
   },
   {
    "claim": "7 lines added up wrongly",
-   "claimed": 35000,
-   "too_high_by": 14000,
+   "claimed": 45000,
+   "too_high_by": 18000,
    "found": {
-    "Lines added up wrongly": 14000.0
+    "Lines added up wrongly": 18000.0
    }
   },
   {
    "claim": "8 part of a day charged as a whole day",
-   "claimed": 28000,
-   "too_high_by": 7000,
+   "claimed": 36000,
+   "too_high_by": 9000,
    "found": {
-    "Amount is not time x rate": 7000.0
+    "Amount is not time x rate": 9000.0
    }
   },
   {
    "claim": "9 all seven at once",
-   "claimed": 60000,
-   "too_high_by": 39000,
+   "claimed": 76000,
+   "too_high_by": 49000,
    "found": {
-    "Laytime started too early": 7000.0,
-    "Rain counted as laytime": 6416.67,
-    "Sunday or holiday counted": 9333.33,
-    "Exception taken after demurrage began": -3500.0,
-    "Lines added up wrongly": 14000.0,
+    "Laytime started too early": 9000.0,
+    "Rain counted as laytime": 8250.0,
+    "Sunday or holiday counted": 12000.0,
+    "Exception taken after demurrage began": -4500.0,
+    "Lines added up wrongly": 18000.0,
     "Wrong demurrage rate": 3875.0,
-    "Amount is not time x rate": 1875.0
+    "Amount is not time x rate": 2375.0
    }
   }
  ]

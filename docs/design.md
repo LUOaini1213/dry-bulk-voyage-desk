@@ -58,3 +58,9 @@ The text above stays as it was written. A second reading against the definitions
 3. **Half a minute** of laytime allowed goes up, in the program as in the workbook. Before, the program rounded 6,484.5 minutes to 6,484 and the workbook to 6,485.
 4. **A log that begins after laytime starts**, or is out of order, is refused. Before, the missing hours were lost without a word.
 5. **Claims by whole days.** The name of a difference comes from the time inside the period, not from its first line. Before, six hours of rain in the middle of a day were called "More time than the period has".
+
+## Changed after the first results, 29 December 2026
+
+1. **Market level.** The first freights were 14.50, 17.80 and 32.50 USD/t. The round trips then earned 10,316, 8,237 and 8,324 USD a day, about half of what was reported for such ships in December 2026 ([sources](sources.md)). A reader from the trade would stop there. The freights are now 19.50, 24 and 43 USD/t, the daily earning wanted 17,500 instead of 11,000, and demurrage 18,000 instead of 14,000 USD a day. The inputs were chosen by looking at the result, so the level of the earnings proves nothing.
+2. **What stayed the same.** With both sets of freights wheat is best on the voyage alone and coal on the round trip. The best speed did change: a ship that earns more should sail faster, 12.5 knots in place of 10.5 at today's fuel price.
+3. **Claims in whole dollars.** Before, a claim of 73,667 for 73,666.67 USD was listed as wrong. Now a line that differs by less than one dollar is rounding. It is shown in a line of its own, so that all lines still add up to the cent, and it is not called an error.

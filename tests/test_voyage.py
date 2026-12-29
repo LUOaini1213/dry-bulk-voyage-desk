@@ -13,9 +13,9 @@ SHIP, (A, B, C) = cases.SHIP_H, cases.CARGOES
 def test_ten_lines_by_hand():
     """docs/by_hand.md, part 1"""
     parts = [Part("ballast", sea_days(1200, 12.5), 20, 0), Part("loading", 3, 5, 0), Part("laden", sea_days(3000, 12.5), 20, 0), Part("discharging", 3, 5, 0)]
-    e = total(parts, 30000, 20, 0.05, 600, 0, 84000)
+    e = total(parts, 30000, 24, 0.05, 800, 0, 86000)
     assert [p.days for p in e.parts] == [4, 3, 10, 3] and e.days == 20
-    assert (e.gross, e.commission, e.fuel_t, e.fuel_cost, e.result, e.tce) == (600000, 30000, 310, 186000, 300000, 15000)
+    assert (e.gross, e.commission, e.fuel_t, e.fuel_cost, e.result, e.tce) == (720000, 36000, 310, 248000, 350000, 17500)
 
 
 def test_weather_margin_is_extra_time():
@@ -39,7 +39,7 @@ def test_parts_of_the_estimate():
     assert days == {"ballast": 2.202, "waiting to load": 1.5, "loading": 4.5, "laden": 7.966, "canal": 0, "waiting to discharge": 1.5, "discharging": 6}
     assert e.fuel_t == pytest.approx(604 / 288 * 1.05 * 17 + 2185 / 288 * 1.05 * 18 + 10.5 * 3.5 + 3 * 2)
     assert e.gas_oil_t == pytest.approx(0.1 * e.days)
-    assert e.result == pytest.approx(36000 * 17.8 * 0.95 - e.fuel_t * 788 - e.gas_oil_t * 999 - 110000)
+    assert e.result == pytest.approx(36000 * 24 * 0.95 - e.fuel_t * 788 - e.gas_oil_t * 999 - 110000)
 
 
 def test_speeds_of_the_two_legs_are_not_mixed_up():
@@ -64,8 +64,8 @@ def test_trip_back_changes_the_order():
 @pytest.mark.parametrize("cargo", cases.CARGOES, ids=lambda c: c.name)
 @pytest.mark.parametrize("back", [False, True])
 def test_freight_needed_put_back_gives_the_target(cargo, back):
-    rate = freight_needed(estimate(SHIP, cargo, 788, 999, 0.05, back), cargo.commission, 11000)
-    assert estimate(SHIP, replace(cargo, freight=rate), 788, 999, 0.05, back).tce == pytest.approx(11000, abs=0.01)
+    rate = freight_needed(estimate(SHIP, cargo, 788, 999, 0.05, back), cargo.commission, 17500)
+    assert estimate(SHIP, replace(cargo, freight=rate), 788, 999, 0.05, back).tce == pytest.approx(17500, abs=0.01)
 
 
 def test_best_speed_agrees_with_a_fine_search():

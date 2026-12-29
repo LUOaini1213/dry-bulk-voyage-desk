@@ -5,7 +5,7 @@ from dataclasses import replace
 import pytest
 
 from desk import cases, laytime as lt
-from desk.claim import Claim, by_cause as money_by_cause, check, too_much
+from desk.claim import Claim, by_cause as money_by_cause, check, rounding, too_much
 from desk.minute_count import random_stay
 from desk.published import EXAMPLES
 from desk.study import correct_claim
@@ -21,7 +21,7 @@ def by_cause(claim, s=LOAD, terms=cases.LOAD_TERMS):
 def test_planted_errors(claim):
     found = by_cause(claim)
     assert found == {k: pytest.approx(v, abs=0.01) for k, v in cases.PLANTED[claim.name].items()}
-    assert sum(found.values()) == pytest.approx(claim.amount - 21000, abs=0.02)
+    assert sum(found.values()) == pytest.approx(claim.amount - 27000, abs=0.02)
 
 
 def test_each_difference_names_period_and_ground():
@@ -51,7 +51,7 @@ def by_day(changes=None, **k):
     hours = {7: 0, 8: 18, 9: 18, 10: 8, 11: 24, 12: 0, 13: 19, 14: 24, 15: 24, 16: 9} | (changes or {})
     periods = tuple((cases.t(d, *((15, 30) if d == 7 else (0, 0))), cases.t(16, 9) if d == 16 else cases.t(d + 1, 0), h * 60) for d, h in hours.items())
     total = sum(m for _, _, m in periods)
-    return Claim("by day", 108 * 60, 14000, periods, total, total - 108 * 60, (total / 60 - 108) / 24 * 14000)
+    return Claim("by day", 108 * 60, 18000, periods, total, total - 108 * 60, (total / 60 - 108) / 24 * 18000)
 
 
 @pytest.mark.parametrize("changes, name, hours", [
@@ -69,7 +69,7 @@ def by_day(changes=None, **k):
 ])
 def test_claims_by_whole_days(changes, name, hours):
     found = check(by_day(changes), LOAD, cases.LOAD_TERMS)
-    assert [(x.cause, x.minutes) for x in found] == [(name, hours * 60)] and found[0].money == pytest.approx(hours / 24 * 14000)
+    assert [(x.cause, x.minutes) for x in found] == [(name, hours * 60)] and found[0].money == pytest.approx(hours / 24 * 18000)
 
 
 def test_a_correct_claim_by_whole_days_raises_nothing():
@@ -90,19 +90,37 @@ def test_rules_are_quoted_by_the_right_definition():
 def test_a_claim_for_time_before_and_after_the_log():
     early, late = (cases.t(6, 0), cases.t(7, 0), 600), (cases.t(16, 9), cases.t(17, 0), 300)
     c = by_day()
-    found = check(replace(c, periods=(early, *c.periods, late), counted=c.counted + 900, on_demurrage=c.on_demurrage + 900, amount=(c.on_demurrage + 900) / 1440 * 14000), LOAD, cases.LOAD_TERMS)
+    found = check(replace(c, periods=(early, *c.periods, late), counted=c.counted + 900, on_demurrage=c.on_demurrage + 900, amount=(c.on_demurrage + 900) / 1440 * 18000), LOAD, cases.LOAD_TERMS)
     assert [(x.cause, x.minutes) for x in found] == [("Time outside the statement of facts", 600), ("Time outside the statement of facts", 300)]
 
 
 def test_a_day_listed_twice():
     c = by_day()
-    assert by_cause(replace(c, periods=c.periods + c.periods[2:3], counted=c.counted + 18 * 60, on_demurrage=c.on_demurrage + 18 * 60, amount=54 / 24 * 14000)) == {"Periods missing or listed twice": 10500}
+    assert by_cause(replace(c, periods=c.periods + c.periods[2:3], counted=c.counted + 18 * 60, on_demurrage=c.on_demurrage + 18 * 60, amount=54 / 24 * 18000)) == {"Periods missing or listed twice": 13500}
 
 
-def test_a_claim_with_less_than_half_a_cent_of_rounding_is_correct():
-    c = cases.CLAIMS[0]
-    assert check(replace(c, amount=21000.004), LOAD, cases.LOAD_TERMS) == []
-    assert by_cause(replace(c, amount=21001)) == {"Amount is not time x rate": 1}
+@pytest.mark.parametrize("off, flagged", [(0.33, False), (-0.67, False), (0.996, False), (-0.996, False), (1, True), (-1, True), (1.5, True)])
+def test_below_one_dollar_is_rounding(off, flagged):
+    c = replace(cases.CLAIMS[0], amount=27000 + off)
+    assert by_cause(c) == ({"Amount is not time x rate": off} if flagged else {})
+    assert rounding(c, LOAD, cases.LOAD_TERMS) == pytest.approx(0 if flagged else off)
+
+
+def test_correct_claims_in_whole_dollars_raise_nothing():
+    _, terms, stay, _, _ = EXAMPLES[3]                              # 73,666.67 USD
+    s, c = lt.statement(terms, stay), correct_claim(terms, stay)
+    for amount in (73667, 73666, 73667.4):
+        assert check(replace(c, amount=amount), s, terms) == [] and rounding(replace(c, amount=amount), s, terms) == pytest.approx(amount - c.amount)
+    assert [x.cause for x in check(replace(c, amount=73668), s, terms)] == ["Amount is not time x rate"]
+
+
+def test_the_rule_holds_for_each_line_and_a_small_line_does_not_hide_another():
+    c = replace(cases.CLAIMS[1], amount=cases.CLAIMS[1].amount + 0.4)                            # rain counted, and the total rounded
+    assert by_cause(c) == {"Rain counted as laytime": 8250} and rounding(c, LOAD, cases.LOAD_TERMS) == pytest.approx(0.4)
+    c = replace(cases.CLAIMS[0], rate=18000.5, amount=27000.75)                                  # half a dollar a day, for a day and a half
+    assert by_cause(c) == {} and by_cause(replace(c, rate=18001, amount=27001.5)) == {"Wrong demurrage rate": 1.5}
+    assert by_cause(replace(cases.CLAIMS[0], periods=tuple((a, b, m + (a == cases.t(9, 9))) for a, b, m in cases.CLAIMS[0].periods),
+                            counted=144 * 60 + 1, on_demurrage=36 * 60 + 1, amount=27012.5)) == {"Rain counted as laytime": 12.5}   # one minute is more than a dollar
 
 
 def test_the_published_example_with_the_extra_day_is_caught():
@@ -128,10 +146,10 @@ def test_an_early_end_of_laytime_pulls_the_next_sunday_in():
 
 def test_errors_in_the_head_of_the_claim():
     c = cases.CLAIMS[0]
-    assert by_cause(replace(c, allowed=96 * 60, on_demurrage=48 * 60, amount=28000)) == {"Laytime allowed is wrong": 7000}
-    assert by_cause(replace(c, on_demurrage=48 * 60, amount=28000)) == {"Laytime allowed taken off wrongly": 7000}
-    short = replace(c, periods=c.periods[:-1], counted=c.counted - 540, on_demurrage=c.on_demurrage - 540, amount=27 / 24 * 14000)
-    assert by_cause(short) == {"Periods missing or listed twice": -5250}
+    assert by_cause(replace(c, allowed=96 * 60, on_demurrage=48 * 60, amount=36000)) == {"Laytime allowed is wrong": 9000}
+    assert by_cause(replace(c, on_demurrage=48 * 60, amount=36000)) == {"Laytime allowed taken off wrongly": 9000}
+    short = replace(c, periods=c.periods[:-1], counted=c.counted - 540, on_demurrage=c.on_demurrage - 540, amount=27 / 24 * 18000)
+    assert by_cause(short) == {"Periods missing or listed twice": -6750}
 
 
 def test_no_demurrage_is_due_where_time_was_saved():
@@ -139,9 +157,9 @@ def test_no_demurrage_is_due_where_time_was_saved():
     s, c = lt.statement(terms, stay), correct_claim(terms, stay)
     everything = tuple((a, b, lt.minutes(a, b)) for a, b, _ in c.periods)
     total = sum(m for _, _, m in everything)
-    wrong = replace(c, periods=everything, counted=total, on_demurrage=total - c.allowed, amount=(total - c.allowed) / 1440 * 14000)
+    wrong = replace(c, periods=everything, counted=total, on_demurrage=total - c.allowed, amount=(total - c.allowed) / 1440 * 18000)
     found = by_cause(wrong, s, terms)
-    assert found["Time was saved here: no demurrage below zero"] == -7000 and found["Ship's own time counted"] == pytest.approx(4 / 24 * 14000, abs=0.01)
+    assert found["Time was saved here: no demurrage below zero"] == -9000 and found["Ship's own time counted"] == pytest.approx(4 / 24 * 18000, abs=0.01)
     assert sum(found.values()) == pytest.approx(wrong.amount, abs=0.05) and too_much(wrong, s) == wrong.amount
 
 
@@ -152,4 +170,4 @@ def test_differences_always_add_up():
         s, c = lt.statement(terms, stay), correct_claim(terms, stay)
         periods = tuple((a, b, r.choice((m, m, m, 0, lt.minutes(a, b)))) for a, b, m in c.periods)[r.randint(0, 1):]
         wrong = Claim("random", c.allowed + r.choice((0, 0, 60)), c.rate + r.choice((0, 500)), periods, sum(m for _, _, m in periods) + r.choice((0, 1440)), r.randint(0, 9000), r.randint(0, 90000))
-        assert sum(x.money for x in check(wrong, s, terms)) == pytest.approx(too_much(wrong, s), abs=0.02), seed
+        assert sum(x.money for x in check(wrong, s, terms)) + rounding(wrong, s, terms) == pytest.approx(too_much(wrong, s), abs=1e-6), seed

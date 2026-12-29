@@ -1,6 +1,8 @@
 """Works out everything that is stored in results/ and quoted in the README."""
 from __future__ import annotations
 
+from dataclasses import replace
+
 from . import cases, claim as cl, decide, laytime as lt, minute_count as mc, published
 from .decide import Market
 
@@ -20,6 +22,7 @@ def example() -> dict:
     for name, terms, stay in (("load", cases.LOAD_TERMS, cases.LOAD), ("discharge", cases.DISCHARGE_TERMS, cases.DISCHARGE)):
         s = lt.statement(terms, stay)
         stays[name] = dict(allowed_h=s.allowed / 60, used_h=s.used / 60, demurrage_h=s.on_demurrage / 60, saved_h=s.saved / 60, usd=round(s.amount), lines=len(s.lines))
+    stays["discharge"]["despatch_usd"] = -stays["discharge"]["usd"]
     s = lt.statement(cases.LOAD_TERMS, cases.LOAD)
     claims = [dict(claim=c.name, claimed=round(c.amount), too_high_by=round(cl.too_much(c, s)), found=cl.by_cause(cl.check(c, s, cases.LOAD_TERMS))) for c in cases.CLAIMS]
     return dict(cargoes=cargoes, target=cases.TARGET, speeds=dict(cargo=first.name, knots=cases.SPEEDS, rows=speeds), what_if=what_if, stays=stays, claims=claims)
@@ -44,7 +47,8 @@ def random_stays(seeds=range(500)) -> dict:
         different += (a.starts, a.allowed, a.used, a.on_demurrage, a.saved) != (b["starts"], b["allowed"], b["used"], b["late"], b["saved"])
         if a.on_demurrage:
             late += 1
-            false_alarms += bool(cl.check(correct_claim(terms, stay), a, terms))
+            c = correct_claim(terms, stay)
+            false_alarms += any(cl.check(replace(c, amount=amount), a, terms) for amount in (c.amount, round(c.amount), int(round(c.amount, 2))))      # exact, rounded, and with the cents cut off
     return dict(stays=len(seeds), different=different, on_demurrage=late, correct_claims=late, false_alarms=false_alarms)
 
 

@@ -28,6 +28,8 @@ CAUSES = {
     "Holiday, worked": ("More time than the period has", LEFT_OUT[0], "Unless used: hours worked count, definition 22"),
     "Worked before laytime starts": ("More time than the period has", LEFT_OUT[0], "Laytime clause: time used before laytime starts counts, definition 21"),
 }
+ONE_DOLLAR = 0.999999                            # one dollar, less the last digits a computer may lose
+ROUNDING = "Rounding: lines below one dollar", "Accepted: claims are often made out in whole dollars"
 DOES_NOT_COUNT = ("Before laytime starts", "Rain", "Sunday", "Holiday", "Ship's own time")
 HEAD = {
     "missing": ("Periods missing or listed twice", "Statement of facts: the claim's periods do not cover the stay exactly once"),
@@ -91,12 +93,13 @@ def cause(s: Statement, start: datetime, end: datetime, claimed: int, own: int) 
     return fits[0] if len(fits) == 1 else SEVERAL
 
 
-def check(claim: Claim, s: Statement, terms: Terms) -> list[Difference]:
+def pieces(claim: Claim, s: Statement, terms: Terms) -> list[Difference]:
+    """Every difference between the claim and the own time sheet, however small."""
     per_minute = terms.demurrage / DAY
     out = []
 
     def head(key, mins, money):
-        if abs(money) >= 0.005 or mins:
+        if mins or money:
             out.append(Difference(HEAD[key][0], None, None, mins, money, HEAD[key][1]))
 
     covered = 0
@@ -121,8 +124,23 @@ def check(claim: Claim, s: Statement, terms: Terms) -> list[Difference]:
     return out
 
 
+def matters(x: Difference) -> bool:
+    """Below one dollar a line is rounding: many claims are made out in whole dollars."""
+    return abs(x.money) >= ONE_DOLLAR
+
+
+def check(claim: Claim, s: Statement, terms: Terms) -> list[Difference]:
+    """The differences worth a question to the other side."""
+    return [x for x in pieces(claim, s, terms) if matters(x)]
+
+
+def rounding(claim: Claim, s: Statement, terms: Terms) -> float:
+    """What the lines below one dollar come to. It is shown, not called an error."""
+    return sum(x.money for x in pieces(claim, s, terms) if not matters(x))
+
+
 def too_much(claim: Claim, s: Statement) -> float:
-    """Claimed amount less own demurrage. The differences of check() add up to this."""
+    """Claimed amount less own demurrage. The differences of check() and rounding() add up to this."""
     return claim.amount - max(0.0, s.amount)
 
 
