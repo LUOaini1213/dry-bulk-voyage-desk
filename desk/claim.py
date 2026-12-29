@@ -17,10 +17,10 @@ SEVERAL = ("Several reasons possible", "Own time sheet: more than one kind of ti
 # reason in the own time sheet: (name if the claim counts more, name if it counts less, what it rests on), for a period of one line; see cause()
 CAUSES = {
     "Before laytime starts": ("Laytime started too early", LEFT_OUT[0], "Laytime clause: notice and turn time"),
-    "Rain": ("Rain counted as laytime", LEFT_OUT[0], "Weather working days, definitions 15 to 18; rain in the statement of facts"),
+    "Rain": ("Rain counted as laytime", LEFT_OUT[0], "Weather working days, definitions 16 to 18; rain in the statement of facts"),
     "Sunday": ("Sunday or holiday counted", LEFT_OUT[0], "Sundays and holidays excepted, definitions 19 and 22"),
     "Holiday": ("Sunday or holiday counted", LEFT_OUT[0], "Sundays and holidays excepted, definitions 19 and 22"),
-    "Ship's own time": ("Ship's own time counted", LEFT_OUT[0], "Definition 30: not for delay the owner is responsible for"),
+    "Ship's own time": ("Ship's own time counted", LEFT_OUT[0], "Breakdown: definition 30. Shifting: left out by the charter party"),
     "On demurrage": ("More time than the period has", "Exception taken after demurrage began", "Definition 30: laytime exceptions do not apply on demurrage"),
     "On demurrage, no exceptions": ("More time than the period has", "Exception taken after demurrage began", "Definition 30: laytime exceptions do not apply on demurrage"),
     "Counts": ("More time than the period has", *LEFT_OUT),

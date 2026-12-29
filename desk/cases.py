@@ -52,7 +52,7 @@ DISCHARGE_TERMS = Terms(36000, 6000, 14000, sundays=SHINC, start_rule="noon rule
 DISCHARGE = Stay(t(25, 10), (
     (t(25, 9, 30), IDLE, "arrived, waiting for the berth"),
     (t(25, 16), WORKING, "discharging"),
-    (t(27, 8), SHIP, "crane 2 broken, all work stopped"),
+    (t(27, 8), SHIP, "ship's power failure, all cranes stopped"),
     (t(27, 12), WORKING, "discharging"),
     (t(29, 13), RAIN, "rain, hatches closed"),
     (t(29, 19), WORKING, "discharging"),

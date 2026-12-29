@@ -48,3 +48,13 @@ Everything else is an assumption and is called one on the sheet where it is type
 ## Known before the program was written
 
 The published examples were read and partly worked by hand before this page was written. Two things were noticed then: laytime example 3 counts 26 June 00:00 to 21 July 07:00 as 26 days 7 hours, which is one day too many; and example 6 prints a notice time that does not fit its own time sheet. Both are kept as they are and reported.
+
+## Corrected afterwards, 29 December 2026
+
+The text above stays as it was written. A second reading against the definitions and with new cases changed this:
+
+1. **Rain.** The program takes rain off hour for hour. That is definitions 16 to 18. Under definition 15, a plain weather working day, rain takes off a share of the day; that is not done here.
+2. **Shifting to the berth** is not the owner's fault, so definition 30 does not cover it. It is left out here because the charter party is assumed to say so. Where it counts, it is typed as Idle.
+3. **Half a minute** of laytime allowed goes up, in the program as in the workbook. Before, the program rounded 6,484.5 minutes to 6,484 and the workbook to 6,485.
+4. **A log that begins after laytime starts**, or is out of order, is refused. Before, the missing hours were lost without a word.
+5. **Claims by whole days.** The name of a difference comes from the time inside the period, not from its first line. Before, six hours of rain in the middle of a day were called "More time than the period has".

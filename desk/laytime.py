@@ -111,7 +111,8 @@ def laytime_starts(counted: datetime, terms: Terms) -> datetime:
 
 
 def judge(state: str, now: datetime, starts: datetime, done: bool, left: int, terms: Terms) -> tuple[bool, str]:
-    """Does time count from `now` on, and why? The order of the questions is the order of the rules in docs/design.md."""
+    """Does time count from `now` on, and why? The order of the questions is the order of the rules in docs/design.md.
+    Rain is taken off hour for hour (16 to 18). A plain weather working day (15) would take off a share of the day."""
     rest = "Sunday" if now.weekday() == 6 else "Holiday" if now.date() in terms.holidays else ""
     excepted = bool(rest) and terms.sundays != SHINC
     if done:

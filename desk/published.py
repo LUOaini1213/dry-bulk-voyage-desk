@@ -25,7 +25,7 @@ def cement() -> dict:
     e = total(parts, 49500, 25, 0.0375, 614, 933, 80000 + 5000 + 207000)
     return {"days": (35.37, e.days), "fuel oil, t": (685.66, e.fuel_t), "diesel oil, t": (53.87, e.gas_oil_t), "fuel cost": (471255.95, e.fuel_cost),
             "cargo the ship can lift, t": (57124.87, 58000 - 625.13 - 250), "net freight": (1191093.75, e.net_freight),
-            "surplus": (427837.80, e.result), "per day": (12096.06, e.tce), "per day before 3.75 % commission": (12567.27, e.tce / (1 - 0.0375))}
+            "surplus": (427837.80, e.result), "per day": (12096.06, e.tce), "per day before commission": (12567.27, e.tce / (1 - 0.0375))}
 
 
 def coal() -> dict:

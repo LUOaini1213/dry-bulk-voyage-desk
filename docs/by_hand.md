@@ -46,7 +46,7 @@ Notice on Monday 25 January at 10:00, before noon, so laytime starts at 13:00 th
 |---|---|---|---|
 | Mon 25 | from 13:00 | 11 | 11 |
 | Tue 26 | work | 24 | 35 |
-| Wed 27 | 4 h crane breakdown, the ship's own time | 20 | 55 |
+| Wed 27 | 4 h power failure on board, the ship's own time | 20 | 55 |
 | Thu 28 | work | 24 | 79 |
 | Fri 29 | 6 h rain | 18 | 97 |
 | Sat 30 | work | 24 | 121 |

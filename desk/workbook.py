@@ -78,8 +78,8 @@ class Page:
         for i in range(1, self.ws[f"{last}1"].column + 1):
             self.ws.cell(row, i).border = Border(bottom=Side(style="medium", color="1F3864"))
 
-    def head(self, row, names, first=1):
-        self.ws.row_dimensions[row].height = 40 if any(len(n) > 24 for n in names[1:4]) else 27
+    def head(self, row, names, first=1, lines=2):
+        self.ws.row_dimensions[row].height = 13.5 * lines
         for i, n in enumerate(names, first):
             c = self.ws.cell(row, i, n)
             c.font, c.fill, c.border, c.alignment = font(bold=True), HEAD, THIN, Alignment(wrap_text=True, vertical="center")
@@ -265,7 +265,7 @@ def write_voyage(p: Page, x: Inputs) -> dict:
     line("fc2", "less fuel", "{fc}", lambda i: alone[i].fuel_cost, "")
     line("costs", "less ports, canal, other", "{pl}+{pd}+{cc}+{oc}", lambda i: alone[i].costs, "")
     line("res", "Result of the voyage", "{gross}-{cm}-{fc2}-{costs}", lambda i: alone[i].result, "before crew, repairs, insurance and capital: these come out of the daily earning", bold=True)
-    line("tce", "Earns per day (TCE)", "{res}/{days}", lambda i: alone[i].tce, "time charter equivalent: result / days", bold=True)
+    line("tce", "Earns per day (TCE)", "{res}/{days}", lambda i: alone[i].tce, "time charter equivalent: result / days, after commission", bold=True)
 
     section(f"7  The same with the empty trip back to {cases.OPEN_PORT}")
     line("dr2", "Days back", "{nr}/(24*[vb])*(1+[margin])", day("back to the open port"), "the voyages end in different ports; from here on all start and end at the same place", USD2)
@@ -287,7 +287,7 @@ def write_decisions(p: Page, x: Inputs, v: dict) -> dict:
     rows = decide.compare(s, x.cargoes, m)
 
     p.section(4, "1  Which cargo?", "L")
-    p.head(5, ["Cargo", "Ends at", "Freight USD/t", "Days", "Per day, voyage alone", "Rank", "Days, round trip", "Per day, round trip", "Rank"])
+    p.head(5, ["Cargo", "Ends at", "Freight USD/t", "Days", "Per day, voyage alone", "Rank", "Days, round trip", "Per day, round trip", "Rank"], lines=3)
     for i, (c, r) in enumerate(zip("BCD", rows)):
         n = 6 + i
         p.put(f"A{n}", "=" + cargo("name", c), r["name"])
@@ -300,12 +300,12 @@ def write_decisions(p: Page, x: Inputs, v: dict) -> dict:
         p.put(f"H{n}", "=" + cargo("tce2", c), r["back"], USD, bold=True)
         p.put(f"I{n}", f"=RANK(H{n},$H$6:$H$8)", r["rank_back"], bold=True)
     p.text("A9", f"Voyage alone favours a cargo that leaves the ship far away. With the empty trip back to {cases.OPEN_PORT} every cargo starts and ends at the same place.", color="595959")
-    p.text("A10", "If the far port is a good place to find the next cargo, the truth lies between the two figures.", color="595959")
+    p.text("A10", "If the far port is a good place to find the next cargo, the figure for the voyage alone is nearer the truth.", color="595959")
 
     p.section(12, "2  Which freight is needed?", "L")
     p.text("A13", "Daily earning wanted, USD")
     p.give("B13", x.target, USD)
-    p.head(14, ["Cargo", "Freight now", "Needed, voyage alone", "Needed, round trip", "Now less needed"])
+    p.head(14, ["Cargo", "Freight now", "Needed, voyage alone", "Needed, round trip", "Now less needed"], lines=3)
     for i, (c, r) in enumerate(zip("BCD", x.cargoes)):
         n = 15 + i
         alone, back = (decide.needed(s, r, m, x.target, b) for b in (False, True))
@@ -411,7 +411,7 @@ def write_laytime(p: Page, terms: lt.Terms, stay: lt.Stay) -> dict:
     p.section(25, "2  Statement of facts and calendar", "J")
     p.head(27, ["What happened", "From", "State"])
     p.head(27, ["Date", "Day is", "Next working day"], 6)
-    p.text("A26", "In order of time; each line lasts until the next one. State: Working, Rain, Idle (nobody works), Ship (time lost by the ship).", color="595959")
+    p.text("A26", "In order of time; each line lasts until the next one. State: Working, Rain, Idle (nobody works), Ship (breakdown; also shifting, if the charter party leaves it out, else Idle).", color="595959")
     fact_end = FACT0 + FACT_ROWS - 1
     p.head(27, ["min"], 12)
     p.put("B24", f"=INT(MIN({at['nor']},B{FACT0}))", base, "[$-409]ddd d mmm", grey=True)
@@ -712,7 +712,7 @@ WORDS = [
     ("turn time", "hours after the notice before laytime starts", "20, 21"),
     ("demurrage", "daily sum the charterer pays once laytime has run out; exceptions for rain and Sundays no longer help", "30"),
     ("despatch", "sum the owner pays if the ship is finished early, here half of demurrage", "31 to 33"),
-    ("weather working day", "a working day, less the time rain stops the work or would have stopped it", "15 to 18"),
+    ("weather working day", "a working day, less the hours in which rain stops the work or would have stopped it", "16 to 18; under 15 rain takes off a share of the day"),
     ("SHINC", "Sundays and holidays included: they count like any day", "14 says what a holiday is"),
     ("SHEX", "Sundays and holidays excepted: they never count, even if work is done", "14 and 19 (excepted)"),
     ("SHEX unless used (UU)", "Sundays and holidays excepted, but hours worked on them count", "22"),
@@ -741,7 +741,7 @@ def write_terms(p: Page, x: Inputs) -> None:
         ("Fuel prices", "ENGINE, Singapore averages 1 to 22 Dec 2026", "https://engine.online/news/east-of-suez-market-update-22-dec-85e6 , 28 Dec 2026"),
         ("Distances", "US NGA, Pub. 151, 11th edition 2001", "msi.nga.mil, read in the archived copy of 24 May 2024 on web.archive.org; the entries used are listed in docs/sources.md"),
         ("Meaning of the terms", "Laytime Definitions for Charter Parties 2013", "https://bimco.org/media/qy2neqim/laytime-definitions-for-charter-parties-2013-v2.pdf , 28 Dec 2026"),
-        ("Cargoes, freight, commissions, port costs, port times", "made up", "chosen to give plausible figures; not market data"),
+        ("Cargoes, freight, commissions, port costs, port times", "made up", "not market data: on the round trip about half of what the Baltic Handysize routes averaged in mid-December 2026"),
         ("Fuel in port, stores on board, weather margin, stowage", "assumption", ""),
         ("Both port stays and all claims", "made up", ""),
     ]

@@ -76,7 +76,7 @@ class Estimate:
 
     @property
     def tce(self) -> float:
-        """Time charter equivalent: what is left per day before the daily running costs of the ship."""
+        """Time charter equivalent: what is left per day after commission, before the daily running costs of the ship."""
         return self.result / self.days
 
 

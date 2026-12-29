@@ -1,6 +1,6 @@
 # Where the public figures come from
 
-All viewed on 28 December 2026. Only single figures were taken over, no texts and no files.
+All viewed on 28 December 2026 unless noted. Only single figures were taken over, no texts and no files.
 
 ## Ship
 
@@ -10,6 +10,10 @@ At sea 18 t a day laden and 17 t in ballast at 12 knots, 26 t and 24 t at 14 kno
 ## Fuel prices
 
 Singapore averages for December up to the 22nd, printed by [ENGINE](https://engine.online/news/east-of-suez-market-update-22-dec-85e6): 788 USD/t low-sulphur fuel oil, 999 USD/t marine gas oil.
+
+## Market level, for comparison only
+
+Average of the seven Baltic Handysize time charter routes in the week to 18 December 2026: 20,697 USD a day, from a Signal Group report printed by [Cyprus Shipping News](https://cyprusshippingnews.com/2026/12/23/panamax-ballasters-build-as-indonesian-loadings-ease/), viewed 29 December 2026. No sum uses it.
 
 ## Distances, nautical miles
 

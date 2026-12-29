@@ -81,6 +81,12 @@ def test_what_a_difference_rests_on():
     assert "length of the period" in rests({11: 25}) and "definition 22" in check(replace(cases.CLAIMS[0], periods=tuple((a, b, 0 if a == cases.t(10, 8) else m) for a, b, m in cases.CLAIMS[0].periods)), LOAD, cases.LOAD_TERMS)[0].rests_on
 
 
+def test_rules_are_quoted_by_the_right_definition():
+    """Hour for hour is 16 to 18; 15 takes off a share. Shifting is not the owner's fault, so 30 alone does not carry it."""
+    rests = lambda *a: check(by_day(*a), LOAD, cases.LOAD_TERMS)[0].rests_on
+    assert "definitions 16 to 18" in rests({9: 24}) and "charter party" in rests({8: 20})
+
+
 def test_a_claim_for_time_before_and_after_the_log():
     early, late = (cases.t(6, 0), cases.t(7, 0), 600), (cases.t(16, 9), cases.t(17, 0), 300)
     c = by_day()
