@@ -4,6 +4,7 @@ Numbers in brackets are the definitions of the "Laytime Definitions for Charter 
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
@@ -81,8 +82,13 @@ def at(d: date, minutes: int) -> datetime:
     return datetime(d.year, d.month, d.day) + timedelta(minutes=minutes)
 
 
+def whole(x: float) -> int:
+    """Nearest whole number, a half goes up: as a spreadsheet rounds. Python's round() would turn 6484.5 into 6484."""
+    return math.floor(round(x, 6) + 0.5)
+
+
 def minutes(a: datetime, b: datetime) -> int:
-    return round((b - a).total_seconds() / 60)
+    return whole((b - a).total_seconds() / 60)
 
 
 def notice_counts_from(notice: datetime, terms: Terms) -> datetime:
@@ -97,7 +103,7 @@ def notice_counts_from(notice: datetime, terms: Terms) -> datetime:
 
 def laytime_starts(counted: datetime, terms: Terms) -> datetime:
     if terms.start_rule == "turn time":
-        return counted + timedelta(minutes=round(terms.turn_hours * 60))
+        return counted + timedelta(minutes=whole(terms.turn_hours * 60))
     d = counted.date()
     if minutes(at(d, 0), counted) <= 12 * 60:
         return at(d, terms.after_morning_notice)
@@ -124,10 +130,22 @@ def judge(state: str, now: datetime, starts: datetime, done: bool, left: int, te
     return True, "Counts" if now >= starts else "Worked before laytime starts"
 
 
+def log_fault(stay: Stay, starts: datetime) -> str:
+    """What makes a statement of facts useless for the time sheet; empty if nothing does."""
+    times = [t for t, _, _ in stay.facts]
+    if any(b <= a for a, b in zip(times, times[1:])):
+        return "not in order of time"
+    if times[0] > starts:
+        return "begins after laytime starts"           # the hours in between would be lost without a word
+    return ""
+
+
 def statement(terms: Terms, stay: Stay) -> Statement:
-    allowed = round(terms.cargo_t / terms.rate_t_day * DAY)
+    allowed = whole(terms.cargo_t / terms.rate_t_day * DAY)
     counted = notice_counts_from(stay.notice, terms)
     starts = laytime_starts(counted, terms)
+    if fault := log_fault(stay, starts):
+        raise ValueError(f"statement of facts: {fault}")
     now, left, lines, expires = stay.facts[0][0], allowed, [], None
     while now < stay.completed or left > 0:
         done = now >= stay.completed

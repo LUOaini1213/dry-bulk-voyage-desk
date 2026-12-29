@@ -136,6 +136,31 @@ def test_laytime_allowed_is_kept_in_whole_minutes():
     assert statement(Terms(8782.90, 1500, 2400), cases.LOAD).allowed == (5 * 24 + 20) * H + 32
 
 
+def test_half_a_minute_goes_up_as_in_the_workbook():
+    t = Terms(36025, 8000, 14400, sundays=SHINC, turn_hours=0)      # 4.503125 days = 6484.5 minutes
+    s = statement(t, stay(d(4, 8), d(9, 8)))
+    assert (s.allowed, s.on_demurrage, s.amount) == (6485, 715, 7150) and walk(t, stay(d(4, 8), d(9, 8)))["allowed"] == 6485
+
+
+def test_a_log_that_would_give_a_wrong_time_sheet_is_refused():
+    late = Stay(d(4, 8), ((d(4, 20), WORKING, ""),), d(6, 8))       # laytime starts at 08:00, the log at 20:00: twelve hours would be lost
+    mixed = stay(d(4, 8), d(6), (d(4, 8), IDLE), (d(5), WORKING), (d(4, 20), RAIN))
+    for bad, why in ((late, "begins after laytime starts"), (mixed, "not in order")):
+        with pytest.raises(ValueError, match=why):
+            statement(terms(), bad)
+    assert statement(terms(turn_hours=12), late).starts == d(4, 20)  # begins with laytime: nothing is lost
+
+
+def test_a_longer_stay_by_hand():
+    """Noon rule, work before the start, rain on a worked Sunday, a holiday, then breakdown, rain and a Sunday on demurrage."""
+    t = Terms(24000, 8000, 20000, sundays=SHEX_UU, start_rule="noon rule", used_before_start=True, holidays=(date(2027, 1, 11),))
+    s = statement(t, Stay(d(8, 13, 30), tuple((a, b, "") for a, b in (
+        (d(8, 13), IDLE), (d(8, 20), WORKING), (d(9, 18), RAIN), (d(9, 21), WORKING), (d(10), IDLE), (d(10, 6), WORKING), (d(10, 9), RAIN), (d(10, 10, 30), WORKING),
+        (d(10, 14), IDLE), (d(12), WORKING), (d(14, 5), SHIP), (d(14, 9, 45), WORKING), (d(15, 2), RAIN), (d(15, 12), WORKING))), d(18, 2, 10)))
+    # Fri 4 h, Sat 21 h, Sun 6.5 h, Mon holiday, Tue 24 h, Wed 16.5 h = 72 h; then 7.5 + 19.25 + 24 + 24 + 24 + 2:10 h
+    assert (s.starts, s.expires, s.on_demurrage, round(s.amount, 2)) == (d(9, 8), d(13, 16, 30), 100 * H + 55, 84097.22)
+
+
 def test_lines_cover_the_whole_stay_and_break_where_something_changes():
     for seed in range(20):
         t, st = random_stay(seed)

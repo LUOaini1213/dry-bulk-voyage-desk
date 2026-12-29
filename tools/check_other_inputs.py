@@ -52,6 +52,35 @@ def other_inputs() -> dict:
     return out
 
 
+# mistakes in typing the load port: cells to change, and what the sheet must say in I15 or I16
+TYPING = {
+    "log begins twelve hours after laytime starts": ({"B28": datetime(2027, 1, 8, 16), "B29": datetime(2027, 1, 8, 17), "B30": datetime(2027, 1, 8, 18), "B31": datetime(2027, 1, 8, 19)}, "I16", "no: begins after laytime starts"),
+    "two lines in the wrong order": ({"B33": datetime(2027, 1, 9, 8)}, "I16", "no: not in order of time"),
+    "a line in the year before": ({"B40": datetime(2026, 1, 13, 2)}, "I16", "no: not in order of time"),
+    "an empty line in between": ({"B35": None}, "I16", "no: not in order of time"),
+    "a state is missing": ({"C36": None}, "I16", "no: a state is missing"),
+    "a stay of 35 days": ({"B22": datetime(2027, 2, 11, 9)}, "I15", "no: add rows"),
+    "a stay of 35 days with two lines": ({"B22": datetime(2027, 2, 11, 9)} | {f"{c}{n}": None for c in "ABC" for n in range(30, 44)}, "I15", "no: more than 30 days"),
+}
+
+
+def typing_mistakes() -> dict:
+    out = {}
+    with tempfile.TemporaryDirectory() as t:
+        for name, (cells, where, must) in TYPING.items():
+            book, _ = w.build()
+            for cell, value in cells.items():
+                book["Load port"][cell].value = value
+            path = Path(t) / "typing.xlsx"
+            book.save(path)
+            run.recalculate(path)
+            shown = openpyxl.load_workbook(path, data_only=True)
+            says = [shown["Load port"][where].value] + [c.value for c in shown["Start"]["D"] if c.value in ("yes", "no")]
+            out[name] = dict(says=says[0], as_it_must=says[0] == must and "no" in says[1:])
+            print(name, out[name], flush=True)
+    return out
+
+
 def main() -> None:
     each = {}
     with tempfile.TemporaryDirectory() as t:
@@ -63,7 +92,7 @@ def main() -> None:
             wrong = w.compare(openpyxl.load_workbook(path, data_only=True), want)
             each[name] = dict(formula_cells=len(want), different=len(wrong))
             print(name, len(want), len(wrong), *wrong[:8], sep="\n   ", flush=True)
-    run.store("workbook_other_inputs", dict(sets=len(each), formula_cells=sum(e["formula_cells"] for e in each.values()), different=sum(e["different"] for e in each.values()), each=each))
+    run.store("workbook_other_inputs", dict(sets=len(each), formula_cells=sum(e["formula_cells"] for e in each.values()), different=sum(e["different"] for e in each.values()), each=each, typing_mistakes=typing_mistakes()))
 
 
 if __name__ == "__main__":

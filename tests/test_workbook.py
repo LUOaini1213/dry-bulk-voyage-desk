@@ -69,6 +69,12 @@ def test_other_inputs_were_recalculated_and_equal_too():
     assert x["sets"] == len(x["each"]) >= 15 and x["different"] == 0 and x["formula_cells"] > 30000
 
 
+def test_typing_mistakes_in_the_log_are_pointed_out():
+    """Recalculated in WPS by tools/check_other_inputs.py."""
+    x = result("workbook_other_inputs")["typing_mistakes"]
+    assert len(x) == 7 and [k for k, y in x.items() if not y["as_it_must"]] == []
+
+
 def test_form(stored, shown):
     assert 1 <= len(stored.sheetnames) <= 7
     assert [(s.title, c.coordinate) for s in shown for row in s.iter_rows() for c in row if isinstance(c.value, str) and c.value.startswith("#")] == []

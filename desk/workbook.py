@@ -377,7 +377,7 @@ FACT0, LINE0 = 28, 62                           # first row of the statement of 
 
 def write_laytime(p: Page, terms: lt.Terms, stay: lt.Stay) -> dict:
     s = lt.statement(terms, stay)
-    base = lt.at(stay.facts[0][0].date(), 0)
+    base = lt.at(min(stay.notice, stay.facts[0][0]).date(), 0)
     mins = lambda t: lt.minutes(base, t)
     clock = lambda m: m / 1440
     yes = lambda b: "yes" if b else "no"
@@ -414,7 +414,7 @@ def write_laytime(p: Page, terms: lt.Terms, stay: lt.Stay) -> dict:
     p.text("A26", "In order of time; each line lasts until the next one. State: Working, Rain, Idle (nobody works), Ship (time lost by the ship).", color="595959")
     fact_end = FACT0 + FACT_ROWS - 1
     p.head(27, ["min"], 12)
-    p.put("B24", f"=INT(B{FACT0})", base, "[$-409]ddd d mmm", grey=True)
+    p.put("B24", f"=INT(MIN({at['nor']},B{FACT0}))", base, "[$-409]ddd d mmm", grey=True)
     p.text("A24", "First day of the calendar", color="808080")
     at["base"] = "$B$24"
     for i in range(FACT_ROWS):
@@ -484,8 +484,13 @@ def write_laytime(p: Page, terms: lt.Terms, stay: lt.Stay) -> dict:
     who = "charterer pays demurrage" if s.on_demurrage else "owner pays despatch" if s.saved else "nothing to pay"
     p.put("I14", '=IF(I10>0,"charterer pays demurrage",IF(I11>0,"owner pays despatch","nothing to pay"))', who, bold=True)
     p.text("F15", "Time sheet long enough?")
-    p.put("I15", f'=IF(COUNT({rng("L")})<{SHEET_ROWS},"yes","no: add rows")', "yes")
-    at["r_who"], at["r_ok"] = "$I$14", "$I$15"
+    p.put("I15", f'=IF(ISERROR(SUM($F${LINE0}:$I${end})),"no: more than {DAYS} days",IF(COUNT({rng("L")})<{SHEET_ROWS},"yes","no: add rows"))', "yes")
+    p.text("F16", "Statement of facts usable?")
+    b0, b1, up = f"$B${FACT0}", f"$B${FACT0 + 1}:$B${fact_end}", f"$B${FACT0}:$B${fact_end - 1}"
+    p.put("I16", f'=IF({b0}="","no: first line is empty",IF(SUMPRODUCT(({b1}<>"")*(({b1}<={up})+({up}="")))>0,"no: not in order of time",'
+                 f'IF(SUMPRODUCT(({b0}:$B${fact_end}<>"")*({at["fstate"]}=""))>0,"no: a state is missing",IF($L${FACT0}>{at["start_m"]},"no: begins after laytime starts","yes"))))', "yes")
+    p.lines("I15:I16", 'LEFT(I15,2)="no"', fill=PatternFill("solid", bgColor="F8CBAD"))
+    at["r_who"], at["r_ok"], at["r_log"] = "$I$14", "$I$15", "$I$16"
 
     # time sheet
     n0 = LINE0 - 1
@@ -784,11 +789,12 @@ def write_start(p: Page, x: Inputs, v: dict, d: dict, a: dict, b: dict, c: dict)
     end = 19 + len(c["rows"])
     p.section(end + 1, "Checks", "G")
     checks = [("Both time sheets have enough lines", f'=IF(AND({a["sheet"]}{a["r_ok"]}="yes",{b["sheet"]}{b["r_ok"]}="yes"),"yes","no")', "yes"),
+              ("Both statements of facts can be used", f'=IF(AND({a["sheet"]}{a["r_log"]}="yes",{b["sheet"]}{b["r_log"]}="yes"),"yes","no")', "yes"),
               ("The differences add up to the whole difference", f'=IF({c["ok"]}="adds up to the whole difference","yes","no")', "yes")]
     for i, (label, f, value) in enumerate(checks, end + 2):
         p.text(f"A{i}", label)
         p.put(f"D{i}", f, value)
-    n = end + 5
+    n = end + 6
     p.section(n, "How to use it", "G")
     for i, t in enumerate(["Voyage: type ship, prices and cargoes in the yellow cells. Every step is one line.",
                            "Decisions: compare the cargoes, ask for the freight you need, look at speed and what-ifs.",

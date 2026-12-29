@@ -36,7 +36,7 @@ def first_minute(terms: Terms, notice: datetime) -> datetime:
 
 def walk(terms: Terms, stay: Stay) -> dict:
     """Minutes allowed, used, on demurrage and saved, and for every minute up to completion whether it counted."""
-    allowed, starts = round(terms.cargo_t * 1440 / terms.rate_t_day), first_minute(terms, stay.notice)
+    allowed, starts = int(round(terms.cargo_t * 1440 / terms.rate_t_day, 6) + 0.5), first_minute(terms, stay.notice)
     used = late = saved_all = saved_laytime = 0
     counted, t, k = [], stay.facts[0][0], 0
     while t < stay.completed:

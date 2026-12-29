@@ -1,75 +1,105 @@
 {
  "sets": 17,
- "formula_cells": 41412,
+ "formula_cells": 41463,
  "different": 0,
  "each": {
   "claim 1": {
-   "formula_cells": 2436,
+   "formula_cells": 2439,
    "different": 0
   },
   "claim 2": {
-   "formula_cells": 2436,
+   "formula_cells": 2439,
    "different": 0
   },
   "claim 3": {
-   "formula_cells": 2436,
+   "formula_cells": 2439,
    "different": 0
   },
   "claim 4": {
-   "formula_cells": 2436,
+   "formula_cells": 2439,
    "different": 0
   },
   "claim 5": {
-   "formula_cells": 2436,
+   "formula_cells": 2439,
    "different": 0
   },
   "claim 6": {
-   "formula_cells": 2436,
+   "formula_cells": 2439,
    "different": 0
   },
   "claim 7": {
-   "formula_cells": 2436,
+   "formula_cells": 2439,
    "different": 0
   },
   "claim 8": {
-   "formula_cells": 2436,
+   "formula_cells": 2439,
    "different": 0
   },
   "published examples 1 and 2, claim 1": {
-   "formula_cells": 2436,
+   "formula_cells": 2439,
    "different": 0
   },
   "published examples 1 and 2, claim 3": {
-   "formula_cells": 2436,
+   "formula_cells": 2439,
    "different": 0
   },
   "published examples 1 and 2, claim 5": {
-   "formula_cells": 2436,
+   "formula_cells": 2439,
    "different": 0
   },
   "published examples 4 and 6, claim 2": {
-   "formula_cells": 2436,
+   "formula_cells": 2439,
    "different": 0
   },
   "published examples 4 and 6, claim 4": {
-   "formula_cells": 2436,
+   "formula_cells": 2439,
    "different": 0
   },
   "published examples 4 and 6, claim 6": {
-   "formula_cells": 2436,
+   "formula_cells": 2439,
    "different": 0
   },
   "notice on a Saturday afternoon, and example 5, claim 2": {
-   "formula_cells": 2436,
+   "formula_cells": 2439,
    "different": 0
   },
   "notice on a Saturday afternoon, and example 5, claim 4": {
-   "formula_cells": 2436,
+   "formula_cells": 2439,
    "different": 0
   },
   "notice on a Saturday afternoon, and example 5, claim 6": {
-   "formula_cells": 2436,
+   "formula_cells": 2439,
    "different": 0
+  }
+ },
+ "typing_mistakes": {
+  "log begins twelve hours after laytime starts": {
+   "says": "no: begins after laytime starts",
+   "as_it_must": true
+  },
+  "two lines in the wrong order": {
+   "says": "no: not in order of time",
+   "as_it_must": true
+  },
+  "a line in the year before": {
+   "says": "no: not in order of time",
+   "as_it_must": true
+  },
+  "an empty line in between": {
+   "says": "no: not in order of time",
+   "as_it_must": true
+  },
+  "a state is missing": {
+   "says": "no: a state is missing",
+   "as_it_must": true
+  },
+  "a stay of 35 days": {
+   "says": "no: add rows",
+   "as_it_must": true
+  },
+  "a stay of 35 days with two lines": {
+   "says": "no: more than 30 days",
+   "as_it_must": true
   }
  }
 }
