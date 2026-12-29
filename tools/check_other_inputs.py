@@ -34,6 +34,15 @@ def with_errors(c: Claim) -> tuple:
             replace(c, name="wrong amount", amount=c.amount + 1234.5), replace(c, name="wrong rate", rate=c.rate * 2, amount=c.on_demurrage / 1440 * c.rate * 2))
 
 
+def by_day(name: str, **hours) -> Claim:
+    """A claim against the load port with one line a day, as claims usually look."""
+    h = dict(d7=0, d8=18, d9=18, d10=8, d11=24, d12=0, d13=19, d14=24, d15=24, d16=9) | hours
+    days = [int(k[1:]) for k in h]
+    periods = tuple((cases.t(7, 15, 30) if d == 7 else cases.t(d, 0), cases.t(16, 9) if d == 16 else cases.t(d + 1, 0), round(60 * v)) for d, v in zip(days, h.values()))
+    total = sum(m for _, _, m in periods)
+    return Claim(name, 108 * 60, 14000, periods, total, total - 108 * 60, (total - 108 * 60) / 1440 * 14000)
+
+
 def other_inputs() -> dict:
     stay = lambda n: EXAMPLES[n][1:3]
     saturday = (lt.Terms(30000, 5000, 9000, sundays=lt.SHEX, start_rule="noon rule", holidays=(date(2027, 1, 11), date(2027, 1, 18))),
@@ -49,6 +58,12 @@ def other_inputs() -> dict:
         for no in (2, 4, 6) if i else (1, 3, 5):
             out[f"{name}, claim {no}"] = w.Inputs(ship=ship, cargoes=canal, market=Market(555, 801, 0.08), chosen=chosen, target=17500, speeds=tuple(11 + k / 4 for k in range(9)),
                                                   levels=(0.4, 0.9, 1.1, 1.6, 2.0), load=a, discharge=b, claims=claims, claim_no=no)
+    days = (by_day("by day, correct"), by_day("by day, rain", d9=24, d13=21), by_day("by day, shifting", d8=20), by_day("by day, two reasons", d8=24, d10=24),
+            by_day("by day, too little", d11=20, d15=18), by_day("by day, too long", d11=25, d12=24))
+    for no in range(1, len(days) + 1):
+        out[days[no - 1].name] = w.Inputs(claims=days, claim_no=no)
+    half = (lt.Terms(36025, 8000, 14400, sundays=lt.SHEX), lt.Stay(datetime(2027, 1, 9, 9), ((datetime(2027, 1, 9, 8, 30), lt.IDLE, "waiting"), (datetime(2027, 1, 9, 22), lt.WORKING, "work")), datetime(2027, 1, 15, 17, 20)))
+    out["half a minute, and a claim for another stay"] = w.Inputs(load=half, claim_no=3)
     return out
 
 

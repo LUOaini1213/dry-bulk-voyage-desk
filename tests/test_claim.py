@@ -46,7 +46,54 @@ def test_correct_claims_raise_nothing():
     assert late > 15
 
 
-def test_a_claim_in_whole_dollars_or_with_a_cent_of_rounding_is_correct():
+def by_day(changes=None, **k):
+    """The load port claim as claims usually look: one line a day. Hours typed by hand from docs/by_hand.md."""
+    hours = {7: 0, 8: 18, 9: 18, 10: 8, 11: 24, 12: 0, 13: 19, 14: 24, 15: 24, 16: 9} | (changes or {})
+    periods = tuple((cases.t(d, *((15, 30) if d == 7 else (0, 0))), cases.t(16, 9) if d == 16 else cases.t(d + 1, 0), h * 60) for d, h in hours.items())
+    total = sum(m for _, _, m in periods)
+    return Claim("by day", 108 * 60, 14000, periods, total, total - 108 * 60, (total / 60 - 108) / 24 * 14000)
+
+
+@pytest.mark.parametrize("changes, name, hours", [
+    ({9: 24}, "Rain counted as laytime", 6),                        # Saturday begins with work; the rain is in the middle of the day
+    ({13: 24}, "Rain counted as laytime", 5),
+    ({10: 24}, "Sunday or holiday counted", 16),
+    ({12: 24}, "Sunday or holiday counted", 24),
+    ({8: 20}, "Ship's own time counted", 2),                        # Friday holds four hours before laytime and two of shifting
+    ({8: 22}, "Laytime started too early", 4),
+    ({8: 24}, "Several reasons possible", 6),
+    ({9: 20}, "Rain counted as laytime", 2),                        # part of the rain
+    ({15: 18}, "Exception taken after demurrage began", -6),
+    ({11: 20}, "Time that counts was left out", -4),
+    ({11: 25}, "More time than the period has", 1),
+])
+def test_claims_by_whole_days(changes, name, hours):
+    found = check(by_day(changes), LOAD, cases.LOAD_TERMS)
+    assert [(x.cause, x.minutes) for x in found] == [(name, hours * 60)] and found[0].money == pytest.approx(hours / 24 * 14000)
+
+
+def test_a_correct_claim_by_whole_days_raises_nothing():
+    assert check(by_day(), LOAD, cases.LOAD_TERMS) == []
+
+
+def test_what_a_difference_rests_on():
+    rests = lambda *a: check(by_day(*a), LOAD, cases.LOAD_TERMS)[0].rests_on
+    assert "length of the period" in rests({11: 25}) and "definition 22" in check(replace(cases.CLAIMS[0], periods=tuple((a, b, 0 if a == cases.t(10, 8) else m) for a, b, m in cases.CLAIMS[0].periods)), LOAD, cases.LOAD_TERMS)[0].rests_on
+
+
+def test_a_claim_for_time_before_and_after_the_log():
+    early, late = (cases.t(6, 0), cases.t(7, 0), 600), (cases.t(16, 9), cases.t(17, 0), 300)
+    c = by_day()
+    found = check(replace(c, periods=(early, *c.periods, late), counted=c.counted + 900, on_demurrage=c.on_demurrage + 900, amount=(c.on_demurrage + 900) / 1440 * 14000), LOAD, cases.LOAD_TERMS)
+    assert [(x.cause, x.minutes) for x in found] == [("Time outside the statement of facts", 600), ("Time outside the statement of facts", 300)]
+
+
+def test_a_day_listed_twice():
+    c = by_day()
+    assert by_cause(replace(c, periods=c.periods + c.periods[2:3], counted=c.counted + 18 * 60, on_demurrage=c.on_demurrage + 18 * 60, amount=54 / 24 * 14000)) == {"Periods missing or listed twice": 10500}
+
+
+def test_a_claim_with_less_than_half_a_cent_of_rounding_is_correct():
     c = cases.CLAIMS[0]
     assert check(replace(c, amount=21000.004), LOAD, cases.LOAD_TERMS) == []
     assert by_cause(replace(c, amount=21001)) == {"Amount is not time x rate": 1}
@@ -78,7 +125,7 @@ def test_errors_in_the_head_of_the_claim():
     assert by_cause(replace(c, allowed=96 * 60, on_demurrage=48 * 60, amount=28000)) == {"Laytime allowed is wrong": 7000}
     assert by_cause(replace(c, on_demurrage=48 * 60, amount=28000)) == {"Laytime allowed taken off wrongly": 7000}
     short = replace(c, periods=c.periods[:-1], counted=c.counted - 540, on_demurrage=c.on_demurrage - 540, amount=27 / 24 * 14000)
-    assert by_cause(short) == {"Time that is not in the claim": -5250}
+    assert by_cause(short) == {"Periods missing or listed twice": -5250}
 
 
 def test_no_demurrage_is_due_where_time_was_saved():

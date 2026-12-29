@@ -549,14 +549,15 @@ def write_laytime(p: Page, terms: lt.Terms, stay: lt.Stay) -> dict:
     p.ws.row_breaks.append(Break(id=24))
     p.ws.row_breaks.append(Break(id=LINE0 - 3))
     at["sheet"] = f"'{p.title}'!"
-    at["statement"], at["terms"], at["stay"] = s, terms, stay
+    at["statement"], at["terms"], at["stay"], at["base_date"] = s, terms, stay, base
     return at
 
 
 # ---------------------------------------------------------------------------------------------------- Claim
 
 LINE_CAUSES = ("Laytime started too early", "Rain counted as laytime", "Sunday or holiday counted", "Ship's own time counted",
-               "Exception taken after demurrage began", "Time that counts was left out", "More time than the period has")
+               "Exception taken after demurrage began", "Time that counts was left out", "More time than the period has",
+               "Several reasons possible", "Time outside the statement of facts")
 CLAIM0 = 38                                      # first row of the periods
 
 
@@ -609,7 +610,7 @@ def write_claim(p: Page, x: Inputs, a: dict) -> dict:
     p.head(14, ["What is wrong", "", "Hours", "USD", "", "Rests on"])
     names = list(LINE_CAUSES) + [h[0] for h in cl.HEAD.values()]
     basis = {more: why for more, _, why in cl.CAUSES.values()} | {less: why for _, less, why in cl.CAUSES.values() if less != cl.LEFT_OUT[0]}
-    basis |= {cl.LEFT_OUT[0]: cl.LEFT_OUT[1], "More time than the period has": "Statement of facts: length of the period"} | {n: w for n, w in cl.HEAD.values()}
+    basis |= dict((cl.LEFT_OUT, cl.TOO_LONG, cl.SEVERAL, cl.OUTSIDE, *cl.HEAD.values()))
     per_h = f"{own('dem')}/24"
     lines, idx = lambda k: f"${k}${CLAIM0}:${k}${end}", {n: 15 + i for i, n in enumerate(names)}
     H = lambda key: idx[cl.HEAD[key][0]]
@@ -645,8 +646,13 @@ def write_claim(p: Page, x: Inputs, a: dict) -> dict:
     p.text(f"A{t + 1}", "Every difference is priced at the own demurrage rate; the claimed rate and amount follow in lines of their own. Plus: the claim is too high.", color="595959")
     p.text(f"A{t + 2}", "An error that lets laytime run out before a rain period or a Sunday pulls that period in as well, so a second line can follow from the first.", color="595959")
 
-    p.head(CLAIM0 - 1, ["From", "To", "State", "Own time sheet says", "Claim, h", "Own, h", "Difference, h", "USD", "What is wrong", "Rests on"])
+    p.head(CLAIM0 - 1, ["From", "To", "State at from", "Own time sheet at from", "Claim, h", "Own, h", "Difference, h", "USD", "What is wrong", "Rests on"])
     p.head(CLAIM0 - 1, ["own h at from", "own h at to"], 11)
+    # steps to the right of the claims: the period in minutes, and the minutes in it that do not count, by reason
+    causes = {"AD": ("Before laytime starts",), "AE": ("Rain",), "AF": ("Sunday", "Holiday"), "AG": ("Ship's own time",)}
+    p.head(CLAIM0 - 1, ["from min", "to min", "own line at from", "own line at to"] + [cl.CAUSES[r[0]][0] for r in causes.values()], 26)
+    for k in ("Z", "AA", "AB", "AC", *causes):
+        p.ws.column_dimensions[k].width = 12
     ts = lambda k: f"{ref}${k}${LINE0}:${k}${LINE0 + SHEET_ROWS - 1}"
     for i in range(PERIOD_ROWS):
         n = CLAIM0 + i
@@ -654,28 +660,43 @@ def write_claim(p: Page, x: Inputs, a: dict) -> dict:
         p.give(f"A{n}", per[0] if per else None, WHEN)
         p.give(f"B{n}", per[1] if per else None, WHEN)
         when = lambda f: f'=IF($A{n}="","",{f})'
-        until = lambda cell: (f"(INDEX({ts('T')},MATCH(ROUND(({cell}-{own('base')})*1440,0),{ts('L')},1))+MIN(ROUND(({cell}-{own('base')})*1440,0)-INDEX({ts('L')},MATCH(ROUND(({cell}-{own('base')})*1440,0),{ts('L')},1)),"
-                              f"ROUND((INDEX({ts('F')},MATCH(ROUND(({cell}-{own('base')})*1440,0),{ts('L')},1))+INDEX({ts('H')},MATCH(ROUND(({cell}-{own('base')})*1440,0),{ts('L')},1)))*1440,0)))/60")
+        until = lambda t, line: f"(INDEX({ts('T')},{line})+MIN({t}-INDEX({ts('L')},{line}),ROUND((INDEX({ts('F')},{line})+INDEX({ts('H')},{line}))*1440,0)))/60"
         blank = lambda f: f() if per else ""
         claimed = c.periods[i][2] if per else 0
+        first = s.lines[0].start
         t0, t1 = (cl.counted_until(s, per[0]), cl.counted_until(s, per[1])) if per else (0, 0)
-        line = [q for q in s.lines if per and q.start <= per[0]][-1] if per else None
+        u0, u1 = (max(first, per[0]), max(first, per[1])) if per else (first, first)
+        at = [[k for k, q in enumerate(s.lines, 1) if q.start <= u][-1] for u in (u0, u1)]
+        line = s.lines[at[0] - 1]
         diff = claimed - (t1 - t0)
-        cause, rests = "", ""
-        if per and diff:
-            more, less, rests = cl.CAUSES[line.reason]
-            cause = more if diff > 0 else less
-        p.put(f"K{n}", when(until(f"A{n}")), blank(lambda: t0 / 60), grey=True)
-        p.put(f"L{n}", when(until(f"B{n}")), blank(lambda: t1 / 60), grey=True)
-        p.put(f"C{n}", when(f"INDEX({ts('D')},MATCH(ROUND((A{n}-{own('base')})*1440,0),{ts('L')},1))"), blank(lambda: line.state))
-        p.put(f"D{n}", when(f"INDEX({ts('J')},MATCH(ROUND((A{n}-{own('base')})*1440,0),{ts('L')},1))"), blank(lambda: line.reason))
+        cause, rests = cl.cause(s, per[0], per[1], claimed, t1 - t0) if per and diff else ("", "")
+        mins = lambda t: lt.minutes(a["base_date"], t)
+        for k, cell, u in (("Z", "A", u0), ("AA", "B", u1)):
+            p.put(f"{k}{n}", when(f"MAX(ROUND(({cell}{n}-{own('base')})*1440,0),{ref}$L${LINE0})"), blank(lambda: mins(u)), grey=True)
+        for k, cell, m in (("AB", "Z", at[0]), ("AC", "AA", at[1])):
+            p.put(f"{k}{n}", when(f"MATCH({cell}{n},{ts('L')},1)"), blank(lambda: m), grey=True)
+        whole = lambda k, r: f'SUMIFS({ts(k)},{ts("J")},"{r}",{ts("L")},">="&$Z{n},{ts("M")},"<="&$AA{n})'
+        x, y = (lambda k: f"INDEX({ts(k)},$AB{n})"), (lambda k: f"INDEX({ts(k)},$AC{n})")
+        for k, reasons in causes.items():                             # lines that lie inside, then a line cut by the start, then one cut by the end
+            parts = "+".join(f'{whole("M", r)}-{whole("L", r)}+IF(AND({x("L")}<$Z{n},{x("J")}="{r}"),MIN({x("M")},$AA{n})-$Z{n},0)'
+                             f'+IF(AND({y("L")}>=$Z{n},{y("L")}<$AA{n},{y("M")}>$AA{n},{y("J")}="{r}"),$AA{n}-{y("L")},0)' for r in reasons)
+            p.put(f"{k}{n}", when(parts), blank(lambda: sum(max(0, lt.minutes(max(q.start, u0), min(q.end, u1))) for q in s.lines if q.reason in reasons)), grey=True)
+        p.put(f"K{n}", when(until(f"Z{n}", f"AB{n}")), blank(lambda: t0 / 60), grey=True)
+        p.put(f"L{n}", when(until(f"AA{n}", f"AC{n}")), blank(lambda: t1 / 60), grey=True)
+        p.put(f"C{n}", when(f"INDEX({ts('D')},AB{n})"), blank(lambda: line.state))
+        p.put(f"D{n}", when(f"INDEX({ts('J')},AB{n})"), blank(lambda: line.reason))
         p.put(f"E{n}", when(f"ROUND({col(n)}*60,0)/60"), blank(lambda: claimed / 60), "0.0")
         p.put(f"F{n}", when(f"ROUND((L{n}-K{n})*60,0)/60"), blank(lambda: (t1 - t0) / 60), "0.0")
         p.put(f"G{n}", when(f"ROUND((E{n}-F{n})*60,0)/60"), blank(lambda: diff / 60), "+0.0;-0.0;0")
         p.put(f"H{n}", when(f"G{n}*{per_h}"), blank(lambda: diff / 1440 * terms.demurrage), "+#,##0;-#,##0;0")
-        look = lambda k: f"INDEX('Terms and sources'!${k}${CAUSE0}:${k}${CAUSE0 + len(cl.CAUSES) - 1},MATCH(D{n},'Terms and sources'!$A${CAUSE0}:$A${CAUSE0 + len(cl.CAUSES) - 1},0))"
-        p.put(f"I{n}", when(f'IF(G{n}=0,"",IF(G{n}>0,{look("B")},{look("C")}))'), blank(lambda: cause))
-        p.put(f"J{n}", when(f'IF(G{n}=0,"",{look("D")})'), blank(lambda: rests))
+        less = f'IF(ROUND(K{n}*60,0)>={own("allowed_m")},"{cl.CAUSES["On demurrage"][1]}","{cl.LEFT_OUT[0]}")'
+        four, names4 = f"$AD{n}:$AG{n}", f"$AD${CLAIM0 - 1}:$AG${CLAIM0 - 1}"
+        fits = lambda what: f"INDEX({names4},MATCH({what},{four},0))"
+        more = (f'IF(AA{n}<=Z{n},"{cl.OUTSIDE[0]}",IF(ROUND(E{n}*60,0)>AA{n}-Z{n},"{cl.TOO_LONG[0]}",IF(SUM({four})=0,"{cl.OUTSIDE[0]}",'
+                f'IF(COUNTIF({four},">0")=1,{fits(f"MAX({four})")},IF(COUNTIF({four},ROUND(G{n}*60,0))=1,{fits(f"ROUND(G{n}*60,0)")},"{cl.SEVERAL[0]}")))))')
+        p.put(f"I{n}", when(f'IF(G{n}=0,"",IF(G{n}<0,{less},{more}))'), blank(lambda: cause))
+        look = f"INDEX('Terms and sources'!$D${CAUSE0}:$D${CAUSE0 + len(cl.CAUSES) - 1},MATCH(D{n},'Terms and sources'!$A${CAUSE0}:$A${CAUSE0 + len(cl.CAUSES) - 1},0))"
+        p.put(f"J{n}", when(f'IF(G{n}=0,"",IF(AND(I{n}="{cl.LEFT_OUT[0]}",ISNUMBER(SEARCH("worked",D{n}))),{look},INDEX($F$15:$F${t - 1},MATCH(I{n},$A$15:$A${t - 1},0))))'), blank(lambda: rests))
     p.lines(f"A{CLAIM0}:J{end}", f'AND(ISNUMBER($G{CLAIM0}),N($G{CLAIM0})<>0)', fill=PatternFill("solid", bgColor="F8CBAD"))
     p.lines(f"C{CLAIM0}:J{end}", f'$A{CLAIM0}<>""', border=THIN)
     p.ws.print_area = f"A1:J{end}"

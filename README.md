@@ -1,7 +1,7 @@
 # Dry bulk voyage desk
 
 This Excel workbook works out what a dry bulk voyage earns per day, how much demurrage or despatch a port stay leads to, and where a demurrage claim is wrong.
-A Python program does the same sums a second time, and all 2,439 formula cells agree with it.
+A Python program does the same sums a second time, and all 2,685 formula cells agree with it.
 **It is a learning example.** The ship's name, cargoes, freight, port stays and claims are made up; ship data, fuel prices and distances come from public sources.
 
 ![The time sheet of the load port: each line shows whether time counts and why; red lines are on demurrage](docs/time_sheet.png)
@@ -70,7 +70,7 @@ The wheat has the highest freight and looks best on its own, but it leaves the s
 - **Laytime example 3 differs by one day:** the source counts 26 June 00:00 to 21 July 07:00 as 26 days 7 hours; it is 25 days 7 hours.
 - Example 6 prints a notice time that does not fit its own table. We use the time that does, from example 5.
 - On 500 random port stays a second program, which walks through the stay minute by minute, gave the same result every time. 150 correct claims raised 0 false alarms. Both programs have the same author, so a rule misread once would be misread twice; the published examples guard against that.
-- The workbook was recalculated in WPS Spreadsheets with 17 other sets of inputs: 41,463 more cells, 0 different. It has not been opened in Microsoft Excel.
+- The workbook was recalculated in WPS Spreadsheets with 24 other sets of inputs: 64,440 more cells, 0 different. It has not been opened in Microsoft Excel.
 - 43 mistakes were planted in the code, one at a time. The tests noticed 43.
 - The same three sums by hand: [docs/by_hand.md](docs/by_hand.md). Rules and marks were [written down first](docs/design.md).
 
@@ -106,7 +106,7 @@ Code: MIT, Wenjie Luo.
 
 ## 中文摘要
 
-1. 这个 Excel 工作簿算三件事：一个散货航次每天赚多少，一次靠港该付滞期费还是速遣费，对方的滞期费账单错在哪里。Python 把同样的数再算一遍，2,439 个公式格全部一致。
+1. 这个 Excel 工作簿算三件事：一个散货航次每天赚多少，一次靠港该付滞期费还是速遣费，对方的滞期费账单错在哪里。Python 把同样的数再算一遍，2,685 个公式格全部一致。
 2. 三票货比较：小麦运价最高、单看航次最好，但船停在韩国；加上空船回新加坡这一段，运价最低的短程煤炭反而每天赚得最多。
 3. 装港允许 108 小时，超了 36 小时，滞期费 21,000 美元；卸港省了 12 小时，速遣费 3,500 美元。
 4. 用别人公开的 2 个航次算例和 6 个装卸时间算例核对过：航次只差在取整，装卸时间 5 个完全一致，另一个是原文多数了一天。

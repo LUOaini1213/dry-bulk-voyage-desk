@@ -11,7 +11,10 @@ from datetime import datetime
 from .laytime import DAY, Statement, Terms, minutes
 
 LEFT_OUT = ("Time that counts was left out", "Statement of facts: the time was not interrupted")
-# reason in the own time sheet: (name if the claim counts more, name if it counts less, what it rests on)
+TOO_LONG = ("More time than the period has", "Statement of facts: length of the period")
+OUTSIDE = ("Time outside the statement of facts", "Statement of facts: it does not cover this period")
+SEVERAL = ("Several reasons possible", "Own time sheet: more than one kind of time in this period does not count; look at its lines")
+# reason in the own time sheet: (name if the claim counts more, name if it counts less, what it rests on), for a period of one line; see cause()
 CAUSES = {
     "Before laytime starts": ("Laytime started too early", LEFT_OUT[0], "Laytime clause: notice and turn time"),
     "Rain": ("Rain counted as laytime", LEFT_OUT[0], "Weather working days, definitions 15 to 18; rain in the statement of facts"),
@@ -25,8 +28,9 @@ CAUSES = {
     "Holiday, worked": ("More time than the period has", LEFT_OUT[0], "Unless used: hours worked count, definition 22"),
     "Worked before laytime starts": ("More time than the period has", LEFT_OUT[0], "Laytime clause: time used before laytime starts counts, definition 21"),
 }
+DOES_NOT_COUNT = ("Before laytime starts", "Rain", "Sunday", "Holiday", "Ship's own time")
 HEAD = {
-    "missing": ("Time that is not in the claim", "Statement of facts: periods missing from the claim"),
+    "missing": ("Periods missing or listed twice", "Statement of facts: the claim's periods do not cover the stay exactly once"),
     "allowed": ("Laytime allowed is wrong", "Cargo tonnes and rate in the charter party"),
     "adding": ("Lines added up wrongly", "Arithmetic: sum of the claim's own lines"),
     "taking": ("Laytime allowed taken off wrongly", "Arithmetic: time counted less time allowed"),
@@ -62,6 +66,31 @@ def counted_until(s: Statement, t: datetime) -> int:
     return sum(min(x.minutes, max(0, minutes(x.start, t))) for x in s.lines if x.laytime or x.demurrage)
 
 
+def cause(s: Statement, start: datetime, end: datetime, claimed: int, own: int) -> tuple[str, str]:
+    """Name of a difference and what it rests on. A period can be a whole day with rain, work and a shifting in it,
+    so the name comes from the time inside the period that does not count, not from its first line alone."""
+    start, end = max(start, s.lines[0].start), max(end, s.lines[0].start)
+    reason = [x.reason for x in s.lines if x.start <= start][-1]                  # own line in which the period starts
+    if claimed < own:
+        if counted_until(s, start) >= s.allowed:
+            return CAUSES["On demurrage"][1:]
+        return LEFT_OUT[0], CAUSES[reason][2] if "worked" in reason.lower() else LEFT_OUT[1]
+    if end <= start:
+        return OUTSIDE
+    if claimed > minutes(start, end):
+        return TOO_LONG
+    not_counted = {}
+    for x in s.lines:
+        overlap = minutes(max(x.start, start), min(x.end, end))
+        if overlap > 0 and x.reason in DOES_NOT_COUNT:
+            name = CAUSES[x.reason][0], CAUSES[x.reason][2]
+            not_counted[name] = not_counted.get(name, 0) + overlap
+    if not not_counted:
+        return OUTSIDE
+    fits = list(not_counted) if len(not_counted) == 1 else [k for k, m in not_counted.items() if m == claimed - own]
+    return fits[0] if len(fits) == 1 else SEVERAL
+
+
 def check(claim: Claim, s: Statement, terms: Terms) -> list[Difference]:
     per_minute = terms.demurrage / DAY
     out = []
@@ -75,9 +104,8 @@ def check(claim: Claim, s: Statement, terms: Terms) -> list[Difference]:
         own = counted_until(s, end) - counted_until(s, start)
         covered += own
         if claimed != own:
-            reason = [x.reason for x in s.lines if x.start <= start][-1]          # own line in which the period starts
-            more, less, rests_on = CAUSES[reason]
-            out.append(Difference(more if claimed > own else less, start, end, claimed - own, (claimed - own) * per_minute, rests_on))
+            name, rests_on = cause(s, start, end, claimed, own)
+            out.append(Difference(name, start, end, claimed - own, (claimed - own) * per_minute, rests_on))
     own_counted = s.used + s.on_demurrage
     listed = sum(c for _, _, c in claim.periods)
     missing, allowed, adding = covered - own_counted, s.allowed - claim.allowed, claim.counted - listed
